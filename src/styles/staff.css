@@ -1,0 +1,474 @@
+/* ==========================================================================
+   Tangki Etam - konsol petugas (Emberline)
+   Kerangka penuh: bilah atas, indikator langkah, panel dua kolom,
+   papan angka PIN, dan kartu ringkasan sesi.
+   ========================================================================== */
+
+/* ---------- Kerangka konsol ---------- */
+
+.sc {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: var(--background);
+  color: var(--on-surface);
+}
+
+.sc__bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+  padding: var(--space-sm) var(--space-lg);
+  background: var(--surface);
+  border-bottom: 1px solid var(--outline-variant);
+}
+
+.sc__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--on-surface);
+  min-height: 44px;
+}
+
+.sc__brand:hover {
+  text-decoration: none;
+}
+
+.sc__brand img {
+  height: 34px;
+  width: auto;
+  max-width: 140px;
+  object-fit: contain;
+}
+
+.sc__brand b {
+  display: block;
+  font-size: var(--text-title-md);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+
+.sc__brand em {
+  font-style: normal;
+  font-size: var(--text-caption);
+  color: var(--on-surface-variant);
+}
+
+/* Nama akun petugas yang masuk */
+.sc__user {
+  font-size: var(--text-label-sm);
+  font-weight: 600;
+  color: var(--on-surface-variant);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 180px;
+}
+
+.sc__role {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  height: 24px;
+  padding: 0 var(--space-sm);
+  border-radius: var(--radius-full);
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  font-size: var(--text-label-sm);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.sc__bar .theme-toggle {
+  width: 36px;
+  height: 36px;
+}
+
+.sc__home {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-height: 40px;
+  padding: 0 var(--space-md);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-md);
+  color: var(--on-surface);
+  font-size: var(--text-label-md);
+  font-weight: 600;
+  transition: background-color 120ms, border-color 120ms;
+}
+
+.sc__home:hover {
+  background: var(--primary-container);
+  border-color: transparent;
+  color: var(--on-primary-container);
+  text-decoration: none;
+}
+
+.sc__main {
+  flex: 1;
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+}
+
+/* ---------- Indikator langkah ---------- */
+
+.sc__steps {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+  max-width: 720px;
+  margin: 0 auto var(--space-lg);
+}
+
+.sc__step {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-height: 32px;
+  padding: var(--space-3xs) var(--space-sm) var(--space-3xs) 4px;
+  border-radius: var(--radius-full);
+  background: var(--surface-container);
+  color: var(--on-surface-variant);
+  font-size: var(--text-label-sm);
+  font-weight: 600;
+}
+
+.sc__step-n {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-full);
+  background: var(--surface-container-high);
+  color: var(--on-surface-variant);
+  font-size: var(--text-label-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.sc__step--active {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+}
+
+.sc__step--active .sc__step-n {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.sc__step--done {
+  color: var(--on-surface);
+}
+
+.sc__step--done .sc__step-n {
+  background: var(--success-container);
+  color: var(--on-success-container);
+}
+
+.sc__step-sep {
+  color: var(--on-surface-variant);
+  flex: none;
+}
+
+/* Tombol ganti akun di ujung indikator langkah */
+.sc__out {
+  margin-left: auto;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  color: var(--on-surface-variant);
+  font-size: var(--text-label-sm);
+  font-weight: 600;
+  min-height: 32px;
+  padding: 0 var(--space-md);
+  transition: background-color 120ms, color 120ms, border-color 120ms;
+}
+
+.sc__out:hover {
+  background: var(--primary-container);
+  border-color: transparent;
+  color: var(--on-primary-container);
+}
+
+/* ---------- Gerbang PIN ---------- */
+
+.pin-gate {
+  max-width: 400px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  text-align: center;
+}
+
+.pin-gate .staff-panel {
+  max-width: none;
+}
+
+.pin-gate .pin-input {
+  align-items: center;
+}
+
+.pin-gate .field__label {
+  justify-content: center;
+}
+
+.pin-input__field {
+  width: 100%;
+  height: 64px;
+  text-align: center;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.9em;
+  padding-left: 0.9em; /* imbangi letter-spacing di kanan */
+  font-variant-numeric: tabular-nums;
+}
+
+/* Papan angka besar: tombol angka + hapus, tanpa huruf */
+.pinpad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-sm);
+  max-width: 300px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.pinpad__key {
+  display: grid;
+  place-items: center;
+  min-height: 56px;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--on-surface);
+  font-size: var(--text-headline-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 120ms, border-color 120ms, transform 120ms;
+}
+
+.pinpad__key:hover:not(:disabled) {
+  border-color: var(--outline);
+}
+
+.pinpad__key:active:not(:disabled) {
+  transform: translateY(1px);
+  background: var(--surface-container);
+}
+
+.pinpad__key:disabled {
+  color: var(--on-surface-disabled);
+}
+
+.pinpad__key--del {
+  color: var(--on-surface-variant);
+}
+
+.pinpad__hint {
+  font-size: var(--text-caption);
+  color: var(--on-surface-variant);
+  text-align: center;
+}
+
+/* ---------- Ringkasan sesi petugas ---------- */
+
+.scon {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.scon__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.scon__thumb {
+  width: 56px;
+  height: 56px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-container-low);
+}
+
+.scon__id {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3xs);
+  min-width: 0;
+}
+
+.scon__id strong {
+  font-size: var(--text-title-md);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+.scon__id span {
+  font-size: var(--text-caption);
+  color: var(--on-surface-variant);
+}
+
+.scon__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-lg);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.scon__card h2 {
+  font-size: var(--text-label-sm);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--on-surface-variant);
+  margin: 0;
+}
+
+.scon__pills {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2xs);
+}
+
+.scon__pills li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: var(--text-body-sm);
+  font-weight: 500;
+}
+
+.scon__quota-bar {
+  position: relative;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--surface-container);
+  overflow: hidden;
+}
+
+.scon__quota-bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: var(--radius-full);
+  background: var(--primary);
+  transition: width 240ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.scon__quota-num {
+  position: absolute;
+  right: var(--space-2xs);
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--on-surface-variant);
+  font-variant-numeric: tabular-nums;
+}
+
+.scon__wait,
+.scon__note {
+  margin: 0;
+  font-size: var(--text-caption);
+  color: var(--on-surface-variant);
+}
+
+.scon__photo {
+  display: flex;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.scon__access {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.scon__access ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2xs);
+  font-size: var(--text-body-sm);
+  color: var(--on-surface-variant);
+}
+
+.scon__access li {
+  padding-left: 24px;
+  position: relative;
+}
+
+.scon__access li::before {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-weight: 800;
+}
+
+.scon__access .yes li::before {
+  content: '\2713';
+  color: var(--color-available);
+}
+
+.scon__access .no li::before {
+  content: '\2715';
+  color: var(--color-empty);
+}
+
+/* ---------- Susunan editor dua kolom ---------- */
+
+.editor-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+.editor-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  min-width: 0;
+}
+
+.editor-aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  min-width: 0;
+  position: sticky;
+  top: 84px;
+}
+
+@media (max-width: 1023px) {
+  .editor-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .editor-aside {
+    position: static;
+  }
+}

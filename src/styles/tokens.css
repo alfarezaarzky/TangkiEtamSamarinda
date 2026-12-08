@@ -1,0 +1,297 @@
+/* ==========================================================================
+   Tangki Etam — tokens v3 "Kertas Madu"
+   Bahasa visual mengikuti referensi Honey Pour: krem hangat, tinta cokelat
+   (#3B2412 / #6B5646), satu aksen madu (#E89A1C), Cormorant Garamond
+   untuk judul + Poppins untuk teks. Semua pasangan warna memenuhi
+   WCAG 2.2 AA. Aturan 90-8-2: 90% netral, 8% permukaan & garis, 2% aksi.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* ── Merek: satu aksen madu, dipakai hemat ───────────── */
+  --primary: #e89a1c;
+  --primary-hover: #d98d12;
+  --primary-active: #c07e0c;
+  --on-primary: #3b2412;
+  --primary-strong: #a8790a;
+  --primary-container: #f9ecd7;
+  --on-primary-container: #7a5a10;
+
+  /* ── Cokelat tua: tombol sekunder & tinta kuat ──────── */
+  --secondary: #5a3214;
+  --secondary-hover: #4a2910;
+  --on-secondary: #fbf2e2;
+
+  /* ── Info: cokelat zaitun, bukan aksi utama ──────────── */
+  --tertiary: #8a5a24;
+  --on-tertiary: #ffffff;
+  --tertiary-container: #f4ead6;
+  --on-tertiary-container: #5a3a14;
+
+  /* ── Netral & permukaan (terang): krem studio ──────── */
+  --background: #f2e8d8;
+  --surface: #fbf6ec;
+  --surface-container-low: #f6efe3;
+  --surface-container: #efe7d8;
+  --surface-container-high: #e8dfcc;
+  --on-surface: #3b2412;
+  --on-surface-variant: #6b5646;
+  --on-surface-disabled: #8d8271;
+  --outline: #c3b5a0;
+  --outline-variant: #e0d5c2;
+  --inverse-surface: #3b2412;
+  --inverse-on-surface: #fbf2e2;
+  --scrim: rgba(59, 36, 18, 0.5);
+
+  /* ── Status BBM & semacamnya ────────────────────────── */
+  --error: #b3402a;
+  --error-hover: #9a3623;
+  --on-error: #ffffff;
+  --error-container: #f8e8dd;
+  --on-error-container: #7a2a18;
+  --success: #4a7c2f;
+  --on-success: #ffffff;
+  --success-container: #edf3e2;
+  --on-success-container: #36591d;
+  --warning-container: #f9efd8;
+  --on-warning-container: #7a5a10;
+  --color-limited: #8f5014;
+  --limited-bg: #f9efd8;
+
+  /* ── Elevasi: halus, cokelat hangat ─────────────────── */
+  --shadow-1: 0 1px 0 0 rgba(59, 36, 18, 0.05);
+  --shadow-2: 0 1px 0 1px rgba(59, 36, 18, 0.06);
+  --shadow-3: 0 12px 32px -12px rgba(59, 36, 18, 0.2);
+  --shadow-lift: 0 6px 18px -6px rgba(90, 50, 20, 0.35);
+
+  /* ── Tipografi: Cormorant Garamond + Poppins ────────── */
+  --font-heading: 'Cormorant Garamond', 'Times New Roman', serif;
+  --font-sans: 'Poppins', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-body: var(--font-sans);
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  --text-display-lg: clamp(2.6rem, 7vw, 4.4rem);
+  --text-display-lg-lh: 1.02;
+  --text-display-lg-tt: -0.02em;
+  --text-headline-lg: clamp(1.9rem, 4.5vw, 2.5rem);
+  --text-headline-lg-lh: 1.08;
+  --text-headline-md: clamp(1.45rem, 3vw, 1.75rem);
+  --text-headline-md-lh: 1.12;
+  --text-headline-sm: 1.3rem;
+  --text-headline-sm-lh: 1.25;
+  --text-title-md: 1.05rem;
+  --text-body-md: 1rem;
+  --text-body-sm: 0.875rem;
+  --text-label-md: 0.875rem;
+  --text-label-sm: 0.75rem;
+  --text-caption: 0.75rem;
+
+  /* ── Ritme 2px/4px ─────────────────────────────────── */
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 6px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+  --space-2xl: 32px;
+  --space-3xl: 48px;
+  --space-3xl-plus: 72px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  /* ── Sudut: kontrol 6px, pill untuk CTA ────────────── */
+  --radius-xs: 2px;
+  --radius-sm: 6px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --radius-2xl: 14px;
+  --radius-full: 9999px;
+
+  --focus-ring: #a8790a;
+
+  /* ── Tata letak ────────────────────────────────────── */
+  --content-max: 1160px;
+  --header-height: 64px;
+  --touch-target: 44px;
+  --container-pad: clamp(16px, 4vw, 40px);
+
+  /* ── Alias lama (dipakai komponen warisan) ─────────── */
+  --color-available: var(--success);
+  --color-empty: var(--error);
+  --color-unknown: #8d8271;
+  --unknown-bg: var(--surface-container);
+  --available-bg: var(--success-container);
+  --empty-bg: var(--error-container);
+  --color-brand: var(--primary);
+  --color-brand-deep: var(--primary-strong);
+  --color-brand-soft: var(--primary-container);
+  --color-bg: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-container);
+  --color-border: var(--outline-variant);
+  --color-border-strong: var(--outline);
+  --color-text: var(--on-surface);
+  --color-text-muted: var(--on-surface-variant);
+  --color-text-inverse: var(--on-secondary);
+  --color-warning: #8f5014;
+  --color-warning-bg: var(--warning-container);
+  --color-danger-bg: var(--error-container);
+  --color-success-bg: var(--success-container);
+  --color-focus: var(--focus-ring);
+}
+
+/* ── Tema gelap: kayu pekat, lapisan makin terang ────── */
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --primary: #e89a1c;
+  --primary-hover: #f0b04a;
+  --primary-active: #d98d12;
+  --on-primary: #241300;
+  --primary-strong: #f0cd64;
+  --primary-container: #4a3610;
+  --on-primary-container: #f0cd64;
+
+  --secondary: #f2e8d8;
+  --secondary-hover: #e3d5be;
+  --on-secondary: #241a10;
+
+  --tertiary: #d8b88a;
+  --on-tertiary: #241a10;
+  --tertiary-container: #4a3610;
+  --on-tertiary-container: #e8cf9e;
+
+  --background: #241a10;
+  --surface: #2c2115;
+  --surface-container-low: #2c2115;
+  --surface-container: #362a1c;
+  --surface-container-high: #41331f;
+  --on-surface: #f2e8d8;
+  --on-surface-variant: #cdbfa8;
+  --on-surface-disabled: #9a8d76;
+  --outline: #b8a98e;
+  --outline-variant: #4a3d2b;
+  --inverse-surface: #f2e8d8;
+  --inverse-on-surface: #241a10;
+  --scrim: rgba(12, 8, 4, 0.62);
+
+  --error: #ffab9f;
+  --error-hover: #ffc0b6;
+  --on-error: #4a221a;
+  --error-container: #4a221a;
+  --on-error-container: #ffab9f;
+  --success: #a8d88a;
+  --on-success: #2a3a1e;
+  --success-container: #2a3a1e;
+  --on-success-container: #a8d88a;
+  --warning-container: #4a3610;
+  --on-warning-container: #f0cd64;
+  --color-limited: #f0cd64;
+  --limited-bg: #4a3610;
+
+  --shadow-1: none;
+  --shadow-2: none;
+  --shadow-3: 0 12px 32px -12px rgba(0, 0, 0, 0.55);
+  --shadow-lift: 0 6px 18px -6px rgba(0, 0, 0, 0.45);
+
+  --focus-ring: #f0cd64;
+
+  --color-brand: var(--primary);
+  --color-brand-deep: var(--primary-strong);
+  --color-brand-soft: var(--primary-container);
+  --color-bg: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-container);
+  --color-border: var(--outline-variant);
+  --color-border-strong: var(--outline);
+  --color-text: var(--on-surface);
+  --color-text-muted: var(--on-surface-variant);
+  --color-text-inverse: var(--on-surface);
+  --color-focus: var(--focus-ring);
+  --color-unknown: #9a8d76;
+  --unknown-bg: var(--surface-container);
+  --available-bg: var(--success-container);
+  --empty-bg: var(--error-container);
+}
+
+/* ── Ikuti preferensi OS bila belum ada pilihan ───────── */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+
+    --primary: #e89a1c;
+    --primary-hover: #f0b04a;
+    --primary-active: #d98d12;
+    --on-primary: #241300;
+    --primary-strong: #f0cd64;
+    --primary-container: #4a3610;
+    --on-primary-container: #f0cd64;
+
+    --secondary: #f2e8d8;
+    --secondary-hover: #e3d5be;
+    --on-secondary: #241a10;
+
+    --tertiary: #d8b88a;
+    --on-tertiary: #241a10;
+    --tertiary-container: #4a3610;
+    --on-tertiary-container: #e8cf9e;
+
+    --background: #241a10;
+    --surface: #2c2115;
+    --surface-container-low: #2c2115;
+    --surface-container: #362a1c;
+    --surface-container-high: #41331f;
+    --on-surface: #f2e8d8;
+    --on-surface-variant: #cdbfa8;
+    --on-surface-disabled: #9a8d76;
+    --outline: #b8a98e;
+    --outline-variant: #4a3d2b;
+    --inverse-surface: #f2e8d8;
+    --inverse-on-surface: #241a10;
+    --scrim: rgba(12, 8, 4, 0.62);
+
+    --error: #ffab9f;
+    --error-hover: #ffc0b6;
+    --on-error: #4a221a;
+    --error-container: #4a221a;
+    --on-error-container: #ffab9f;
+    --success: #a8d88a;
+    --on-success: #2a3a1e;
+    --success-container: #2a3a1e;
+    --on-success-container: #a8d88a;
+    --warning-container: #4a3610;
+    --on-warning-container: #f0cd64;
+    --color-limited: #f0cd64;
+    --limited-bg: #4a3610;
+
+    --shadow-1: none;
+    --shadow-2: none;
+    --shadow-3: 0 12px 32px -12px rgba(0, 0, 0, 0.55);
+    --shadow-lift: 0 6px 18px -6px rgba(0, 0, 0, 0.45);
+
+    --focus-ring: #f0cd64;
+
+    --color-bg: var(--background);
+    --color-surface: var(--surface);
+    --color-surface-muted: var(--surface-container);
+    --color-border: var(--outline-variant);
+    --color-border-strong: var(--outline);
+    --color-text: var(--on-surface);
+    --color-text-muted: var(--on-surface-variant);
+    --color-text-inverse: var(--on-surface);
+    --color-focus: var(--focus-ring);
+    --color-unknown: #9a8d76;
+    --unknown-bg: var(--surface-container);
+    --available-bg: var(--success-container);
+    --empty-bg: var(--error-container);
+  }
+}
