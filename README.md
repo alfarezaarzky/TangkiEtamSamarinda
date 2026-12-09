@@ -18,7 +18,7 @@ folder [`.antislop/`](./.antislop) agar ikut dibawa proyek.
 | Panel | Cara masuk | Hak akses |
 | --- | --- | --- |
 | Publik `/` | tanpa login | lihat papan, detail SPBU, peta, favorit, rencana |
-| Petugas `/petugas` | akun petugas (email + kata sandi) lalu PIN SPBU | hanya SPBU yang ditugaskan: perbarui stok & antrean, catatan, foto, ganti PIN. Tidak bisa menambah SPBU. |
+| Petugas `/petugas` | akun petugas (email + kata sandi) lalu PIN SPBU | perbarui stok & antrean, catatan, dan foto SPBU. Tidak bisa mengganti PIN atau menambah SPBU. |
 | Admin `/admin` | akun admin (email + kata sandi) | akses penuh: perbarui stok semua SPBU tanpa PIN, tambah SPBU baru, verifikasi, aktif/nonaktif, reset PIN, buka kunci. |
 
 Akun demo (mode lokal tanpa Supabase):
@@ -48,7 +48,7 @@ Bila `VITE_SUPABASE_URL` dan `VITE_SUPABASE_PUBLISHABLE_KEY` belum diisi, aplika
 - Data disimpan di `localStorage` browser.
 - Realtime disimulasikan antar-tab memakai `BroadcastChannel`.
 - Terdapat 11 SPBU Pertamina di Kota Samarinda (61.751.xx & 64.751.xx; SPBU Jl. D.I. Panjaitan dihapus dari data). **PIN demo: `1111`**.
-- Logika login/peran, PIN, penguncian 5x gagal / 15 menit, ganti PIN, dan panel admin demo berjalan di mock.
+- Logika login/peran, PIN, penguncian 5x gagal / 15 menit, dan panel admin demo berjalan di mock. Ganti PIN hanya lewat admin.
 
 ## Menjalankan
 
@@ -111,7 +111,7 @@ update private.station_pins
 
 - `/` — daftar SPBU publik Samarinda (pencarian, filter kecamatan & BBM, GPS terdekat, favorit, peta vektor, realtime)
 - `/spbu/:id` — detail SPBU yang bisa dibagikan (rute Google Maps, riwayat pembaruan)
-- `/petugas` — panel petugas (login akun petugas, pilih SPBU tertugas, PIN, edit stok & antrean, ganti PIN)
+- `/petugas` — panel petugas (login akun petugas, pilih SPBU, PIN, edit stok & antrean)
 - `/admin` — panel admin (login admin: perbarui stok semua SPBU, tambah SPBU baru, verifikasi, aktif/nonaktif, buka kunci & reset PIN)
 
 ## Struktur singkat

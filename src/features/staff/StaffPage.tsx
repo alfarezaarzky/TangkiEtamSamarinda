@@ -85,10 +85,6 @@ export function StaffPage() {
     setStep('picker')
   }
 
-  function handlePinChanged(newPin: string) {
-    setSession((prev) => (prev ? { ...prev, pin: newPin } : prev))
-  }
-
   if (!user) {
     return (
       <StaffShell step="login">
@@ -121,7 +117,7 @@ export function StaffPage() {
           <StockEditor
             station={session.station}
             pin={session.pin}
-            onPinChanged={handlePinChanged}
+            staffName={user.name}
             onSignOut={handleSignOut}
           />
         ) : (

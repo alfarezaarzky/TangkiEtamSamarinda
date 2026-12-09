@@ -1,5 +1,4 @@
 import { StationMedia } from '../../components/StationMedia'
-import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { EmptyState } from '../../components/EmptyState'
 import { FuelRow } from '../../components/FuelRow'
@@ -10,15 +9,11 @@ import { StatusPill } from '../../components/StatusPill'
 import { VerificationBadge } from '../../components/VerificationBadge'
 import {
   ArrowLeftIcon,
-  CheckIcon,
-  CopyIcon,
   HistoryIcon,
   MapPinIcon,
   NavigationIcon,
-  PumpIcon,
   ShareIcon,
   StarIcon,
-  WhatsAppIcon,
 } from '../../components/icons'
 import { useFavorites } from '../../hooks/useFavorites'
 import { useNow } from '../../hooks/useNow'
@@ -31,6 +26,7 @@ import {
   oldestAgeLabel,
   relativeTimeId,
 } from '../../lib/time'
+import { PlanPanel } from './PlanPanel'
 import { useStation, useStationHistory } from './useStations'
 
 export function StationDetailPage() {
@@ -40,7 +36,6 @@ export function StationDetailPage() {
   const { data: history = [] } = useStationHistory(id, 6)
   const { isFavorite, toggleFavorite } = useFavorites()
   const plan = usePlan()
-  const [copied, setCopied] = useState(false)
 
   if (isPending) {
     return <PageLoading label="Memuat detail SPBU…" />
@@ -97,17 +92,6 @@ export function StationDetailPage() {
       }
     }
     window.open(whatsappHref, '_blank', 'noopener,noreferrer')
-  }
-
-  async function handleCopyLink() {
-    if (typeof navigator === 'undefined' || !navigator.clipboard) return
-    try {
-      await navigator.clipboard.writeText(shareUrl)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    } catch {
-      // abaikan bila clipboard diblokir
-    }
   }
 
   return (
@@ -172,29 +156,17 @@ export function StationDetailPage() {
             <NavigationIcon width={16} height={16} />
             Rute Maps
           </a>
-          <button type="button" className="btn btn--ghost btn--sm" onClick={handleCopyLink}>
-            {copied ? <CheckIcon width={16} height={16} /> : <CopyIcon width={16} height={16} />}
-            {copied ? 'Tersalin' : 'Salin'}
-          </button>
-          <button type="button" className="btn btn--ghost btn--sm" onClick={handleShare}>
+          <button type="button" className="btn btn--primary btn--sm" onClick={handleShare}>
             <ShareIcon width={16} height={16} />
             Bagikan
           </button>
-          <a
-            className="btn btn--accent btn--sm"
-            href={whatsappHref}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <WhatsAppIcon width={16} height={16} />
-            WhatsApp
-          </a>
         </div>
       </div>
 
       <StationMedia station={station} />
 
-      <div className="detail__card">        {(station.verification_status === 'pending' ||
+      <div className="detail__card">
+        {(station.verification_status === 'pending' ||
           stale ||
           station.queue_level !== 'unknown') && (
           <div className="station-card__badges">
@@ -224,14 +196,12 @@ export function StationDetailPage() {
 
         <div className="detail__foot">
           <p className="station-card__age">
-            Data tertua: {oldestAgeLabel(station, now)}
+            Pembaruan terlama {oldestAgeLabel(station, now)}
           </p>
-          <Link className="btn btn--ghost btn--sm" to={`/petugas?station=${station.id}`}>
-            <PumpIcon width={15} height={15} />
-            Petugas? Perbarui stok
-          </Link>
         </div>
       </div>
+
+      <PlanPanel compact />
 
       {history.length > 0 && (
         <section className="detail__history" aria-labelledby="history-title">

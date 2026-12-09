@@ -87,7 +87,11 @@ export function StaffShell({
         </nav>
       )}
 
-      <main className="sc__main">{children}</main>
+      <main
+        className={step === 'login' ? 'sc__main sc__main--auth' : 'sc__main'}
+      >
+        {children}
+      </main>
     </div>
   )
 }

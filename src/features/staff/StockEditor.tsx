@@ -1,12 +1,10 @@
 import { useState, type FormEvent } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Banner, type BannerTone } from '../../components/Banner'
-import { PinInput } from '../../components/PinInput'
 import { StatusPill } from '../../components/StatusPill'
 import { LevelInput } from '../../components/LevelInput'
-import { checkLimit, formatWait, recordSave, STAFF_LIMITS } from '../../lib/staff-limits'
 import { StaffConsole } from './StaffConsole'
-import { HistoryIcon, KeyIcon } from '../../components/icons'
+import { HistoryIcon } from '../../components/icons'
 import { useNow } from '../../hooks/useNow'
 import { getBackend } from '../../lib/backend'
 import type { PinResult, Station, UpdateStockItem } from '../../lib/backend/types'
@@ -14,7 +12,6 @@ import {
   FUEL_TYPES,
   fuelLabel,
   NOTE_MAX_LENGTH,
-  PIN_PATTERN,
   QUEUE_LABELS,
   QUICK_NOTE_PRESETS,
   SELECTABLE_QUEUE_LEVELS,
@@ -25,7 +22,7 @@ import {
 import { LEVEL_KOSONG_MAX, LEVEL_TERSEDIA_MIN, levelFromStatus, statusFromLevel } from '../../lib/level'
 import { stationKeys } from '../../lib/queryKeys'
 import { formatDateTimeId, formatLockedUntil, relativeTimeId } from '../../lib/time'
-import { validateNote, validateStaffName } from '../../lib/validation'
+import { validateNote } from '../../lib/validation'
 import { useStationHistory } from '../public-board/useStations'
 
 interface StockEditorProps {
@@ -33,7 +30,8 @@ interface StockEditorProps {
   /** PIN SPBU (mode petugas). Mode admin tidak memakai PIN. */
   pin?: string
   mode?: 'staff' | 'admin'
-  onPinChanged?: (newPin: string) => void
+  /** Nama akun yang sedang masuk, dicatat pada riwayat pembaruan. */
+  staffName?: string
   onSignOut: () => void
 }
 
@@ -41,7 +39,6 @@ type Selections = Record<FuelType, SelectableStatus | undefined>
 type Levels = Record<FuelType, number | undefined>
 
 interface FieldErrors {
-  staffName?: string
   note?: string
   items?: string
 }
@@ -65,8 +62,6 @@ function mapError(message: string): string {
   switch (message) {
     case 'NO_ITEMS':
       return 'Isi indikator minimal satu jenis BBM sebelum menyimpan.'
-    case 'STAFF_NAME_REQUIRED':
-      return 'Nama petugas wajib diisi.'
     case 'NOTE_TOO_LONG':
       return `Catatan maksimal ${NOTE_MAX_LENGTH} karakter.`
     default:
@@ -78,14 +73,13 @@ export function StockEditor({
   station,
   pin,
   mode = 'staff',
-  onPinChanged,
+  staffName,
   onSignOut,
 }: StockEditorProps) {
   const queryClient = useQueryClient()
   const now = useNow(30_000)
   const { data: history = [] } = useStationHistory(station.id, 5)
 
-  const [staffName, setStaffName] = useState('')
   const [note, setNote] = useState(station.note_text ?? '')
   const [queueLevel, setQueueLevel] = useState<QueueLevel>(
     station.queue_level ?? 'unknown',
@@ -105,13 +99,6 @@ export function StockEditor({
   const [notice, setNotice] = useState<Notice | null>(null)
   const [pinResult, setPinResult] = useState<PinResult | null>(null)
   const [saving, setSaving] = useState(false)
-
-  // Fitur Ganti PIN (PRD FR-S8)
-  const [showPinForm, setShowPinForm] = useState(false)
-  const [newPin, setNewPin] = useState('')
-  const [confirmPin, setConfirmPin] = useState('')
-  const [pinNotice, setPinNotice] = useState<Notice | null>(null)
-  const [changingPin, setChangingPin] = useState(false)
 
   const lockedUntil =
     pinResult && !pinResult.ok && pinResult.error === 'PIN_LOCKED'
@@ -142,23 +129,6 @@ export function StockEditor({
     event.preventDefault()
     if (isLocked || saving) return
 
-    // Batas kuota hanya berlaku untuk petugas; admin memiliki akses penuh.
-    if (mode === 'staff') {
-      const gate = checkLimit(station.id, Date.now())
-      if (!gate.ok) {
-        setNotice({
-          tone: 'error',
-          title: 'Batas pembaruan petugas',
-          body:
-            gate.reason === 'cooldown'
-              ? `Tunggu ${formatWait(gate.waitMs)} sebelum memperbarui lagi (jeda ${STAFF_LIMITS.cooldownMs / 60_000} menit).`
-              : `Batas ${STAFF_LIMITS.perHour} pembaruan per jam tercapai. Coba lagi dalam ${formatWait(gate.waitMs)}.`,
-        })
-        return
-      }
-    }
-
-    const staffNameError = validateStaffName(staffName)
     const noteError = validateNote(note)
     const items: UpdateStockItem[] = FUEL_TYPES.filter((fuel) => selections[fuel.key]).map(
       (fuel) => ({
@@ -169,13 +139,12 @@ export function StockEditor({
     const itemsError = items.length === 0 ? 'Isi indikator minimal satu jenis BBM.' : undefined
 
     const errors: FieldErrors = {
-      staffName: staffNameError ?? undefined,
       note: noteError ?? undefined,
       items: itemsError,
     }
     setFieldErrors(errors)
 
-    if (staffNameError || noteError || itemsError) {
+    if (noteError || itemsError) {
       setNotice({
         tone: 'error',
         title: 'Belum bisa disimpan',
@@ -187,14 +156,19 @@ export function StockEditor({
     setSaving(true)
     setNotice(null)
     try {
-      const payload = { stationId: station.id, staffName, note, queueLevel, items }
+      const payload = {
+        stationId: station.id,
+        staffName: staffName?.trim() || (mode === 'admin' ? 'Admin' : 'Petugas'),
+        note,
+        queueLevel,
+        items,
+      }
       const result =
         mode === 'admin'
           ? await getBackend().adminUpdateStock(payload)
           : await getBackend().updateStock({ ...payload, pin: pin ?? '' })
 
       if (result.ok) {
-        if (mode === 'staff') recordSave(station.id, Date.now())
         setPinResult(null)
         setNotice({
           tone: 'success',
@@ -226,61 +200,6 @@ export function StockEditor({
     }
   }
 
-  async function handleChangePin(event: FormEvent) {
-    event.preventDefault()
-    setPinNotice(null)
-
-    if (!pin || !onPinChanged) return
-    if (!PIN_PATTERN.test(newPin)) {
-      setPinNotice({
-        tone: 'error',
-        title: 'PIN baru tidak valid',
-        body: 'PIN harus tepat 4 digit angka.',
-      })
-      return
-    }
-    if (newPin !== confirmPin) {
-      setPinNotice({
-        tone: 'error',
-        title: 'Konfirmasi tidak cocok',
-        body: 'Pastikan kedua kolom PIN baru sama.',
-      })
-      return
-    }
-
-    setChangingPin(true)
-    try {
-      const result = await getBackend().changeStationPin(station.id, pin, newPin)
-      if (result.ok) {
-        onPinChanged(newPin)
-        setNewPin('')
-        setConfirmPin('')
-        setPinNotice({
-          tone: 'success',
-          title: 'PIN diperbarui',
-          body: 'PIN baru aktif sekarang dan berlaku untuk shift berikutnya.',
-        })
-      } else {
-        setPinNotice({
-          tone: 'error',
-          title: 'Gagal mengganti PIN',
-          body:
-            result.error === 'PIN_LOCKED'
-              ? 'SPBU sedang terkunci sementara.'
-              : 'PIN saat ini tidak cocok atau format salah.',
-        })
-      }
-    } catch {
-      setPinNotice({
-        tone: 'error',
-        title: 'Gagal mengganti PIN',
-        body: 'Terjadi kesalahan saat menyimpan PIN baru.',
-      })
-    } finally {
-      setChangingPin(false)
-    }
-  }
-
   return (
     <div className="staff-panel" style={{ maxWidth: 'none' }}>
       <div className="session-bar">
@@ -303,7 +222,7 @@ export function StockEditor({
             <h1 className="staff-panel__title">Perbarui Stok BBM</h1>
             <p className="staff-panel__desc">
               {mode === 'admin'
-                ? 'Akses penuh admin: tanpa PIN SPBU dan tanpa batas kuota.'
+                ? 'Akses penuh admin: perbarui stok tanpa PIN SPBU.'
                 : 'Geser level tiap BBM; status dan pratinjau publik berubah otomatis.'}
             </p>
           </div>
@@ -320,30 +239,6 @@ export function StockEditor({
               {notice.body}
             </Banner>
           )}
-
-          <div className="field">
-            <label className="field__label" htmlFor="staff-name">
-              Nama petugas <span className="req" aria-hidden="true">*</span>
-            </label>
-            <input
-              id="staff-name"
-              className={fieldErrors.staffName ? 'input input--error' : 'input'}
-              value={staffName}
-              onChange={(event) => {
-                setStaffName(event.target.value)
-                setFieldErrors((prev) => ({ ...prev, staffName: undefined }))
-              }}
-              placeholder="Nama Anda pada shift ini"
-              autoComplete="name"
-              aria-invalid={Boolean(fieldErrors.staffName)}
-              aria-describedby={fieldErrors.staffName ? 'staff-name-error' : undefined}
-            />
-            {fieldErrors.staffName && (
-              <p className="field__error" id="staff-name-error">
-                {fieldErrors.staffName}
-              </p>
-            )}
-          </div>
 
           <div>
             <div className="flex-between">
@@ -496,60 +391,7 @@ export function StockEditor({
         </form>
 
         <aside className="editor-aside">
-          <StaffConsole station={station} preview={preview} mode={mode} />
-
-          {mode === 'staff' && (
-            <div className="staff-subcard">
-              <div className="flex-between">
-                <span className="staff-subcard__title">
-                  <KeyIcon width={16} height={16} />
-                  Keamanan PIN SPBU
-                </span>
-                <button
-                  type="button"
-                  className="btn btn--ghost btn--sm"
-                  onClick={() => {
-                    setShowPinForm((prev) => !prev)
-                    setPinNotice(null)
-                  }}
-                  aria-expanded={showPinForm}
-                >
-                  {showPinForm ? 'Tutup' : 'Ganti PIN'}
-                </button>
-              </div>
-
-              {showPinForm && (
-                <form className="form" onSubmit={handleChangePin} noValidate>
-                  {pinNotice && (
-                    <Banner tone={pinNotice.tone} title={pinNotice.title}>
-                      {pinNotice.body}
-                    </Banner>
-                  )}
-                  <div className="form-row form-row--two">
-                    <PinInput
-                      value={newPin}
-                      onChange={setNewPin}
-                      label="PIN baru (4 digit)"
-                      disabled={changingPin}
-                    />
-                    <PinInput
-                      value={confirmPin}
-                      onChange={setConfirmPin}
-                      label="Ulangi PIN baru"
-                      disabled={changingPin}
-                    />
-                  </div>
-                  <button
-                    type="submit"
-                    className="btn btn--ghost"
-                    disabled={changingPin || newPin.length !== 4 || confirmPin.length !== 4}
-                  >
-                    {changingPin ? 'Menyimpan PIN…' : 'Simpan PIN Baru'}
-                  </button>
-                </form>
-              )}
-            </div>
-          )}
+          <StaffConsole station={station} preview={preview} />
 
           {history.length > 0 && (
             <div className="staff-subcard">

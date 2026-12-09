@@ -39,7 +39,8 @@ export function StaffLogin({ onLogin }: StaffLoginProps) {
   }
 
   return (
-    <div className="staff-panel" style={{ maxWidth: 440 }}>
+    <div className="staff-panel staff-panel--auth">
+      <span className="city-pill">Konsol Petugas</span>
       <h1 className="staff-panel__title">Masuk Petugas</h1>
       <p className="staff-panel__desc">
         Petugas hanya dapat mengelola SPBU yang ditugaskan.

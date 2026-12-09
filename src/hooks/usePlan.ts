@@ -49,6 +49,14 @@ export function usePlan() {
       if (!ids.includes(id) && ids.length < MAX_PLAN) write([...ids, id])
     },
     remove: (id: string) => write(ids.filter((x) => x !== id)),
+    move: (id: string, direction: 'up' | 'down') => {
+      const index = ids.indexOf(id)
+      const target = direction === 'up' ? index - 1 : index + 1
+      if (index < 0 || target < 0 || target >= ids.length) return
+      const next = [...ids]
+      ;[next[index], next[target]] = [next[target], next[index]]
+      write(next)
+    },
     clear: () => write([]),
   }
 }

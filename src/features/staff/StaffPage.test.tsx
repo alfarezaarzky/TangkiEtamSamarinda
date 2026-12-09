@@ -26,7 +26,7 @@ async function loginAsStaff(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe('StaffPage', () => {
-  it('alur petugas: login, pilih SPBU tertugas, verifikasi PIN, simpan stok, dan ganti PIN', async () => {
+  it('alur petugas: login, pilih SPBU tertugas, verifikasi PIN, lalu simpan stok', async () => {
     const user = userEvent.setup()
     renderStaff()
 
@@ -48,19 +48,10 @@ describe('StaffPage', () => {
       await screen.findByRole('heading', { name: 'Perbarui Stok BBM' }),
     ).toBeInTheDocument()
 
-    await user.type(screen.getByLabelText(/Nama petugas/), 'Sari')
     await user.click(screen.getByRole('button', { name: 'Tandai semua tersedia' }))
     await user.click(screen.getByRole('button', { name: 'Simpan' }))
 
     expect(await screen.findByText('Tersimpan')).toBeInTheDocument()
-
-    // Uji ganti PIN
-    await user.click(screen.getByRole('button', { name: 'Ganti PIN' }))
-    await user.type(screen.getByLabelText(/^PIN baru/), '2468')
-    await user.type(screen.getByLabelText(/^Ulangi PIN baru/), '2468')
-    await user.click(screen.getByRole('button', { name: 'Simpan PIN Baru' }))
-
-    expect(await screen.findByText('PIN diperbarui')).toBeInTheDocument()
   })
 
   it('menampilkan pesan PIN salah', async () => {

@@ -13,6 +13,7 @@ import {
 } from '../../components/icons'
 import { useNow } from '../../hooks/useNow'
 import { getBackend } from '../../lib/backend'
+import '../../styles/staff.css'
 import type { AdminStation, AuthUser, Station } from '../../lib/backend/types'
 import { PIN_PATTERN } from '../../lib/constants'
 import { stationKeys } from '../../lib/queryKeys'
@@ -162,8 +163,10 @@ export function AdminPage() {
 
   if (!user) {
     return (
-      <div className="staff-panel" style={{ maxWidth: 440 }}>
-        <h1 className="staff-panel__title">Masuk Panel Admin</h1>
+      <div className="auth-center">
+        <div className="staff-panel staff-panel--auth">
+          <span className="city-pill">Panel Admin</span>
+          <h1 className="staff-panel__title">Masuk Panel Admin</h1>
         <p className="staff-panel__desc">Akses penuh: kelola semua SPBU dan datanya.</p>
 
         {authError && (
@@ -209,6 +212,7 @@ export function AdminPage() {
             {signingIn ? 'Memproses…' : 'Masuk Admin'}
           </button>
         </form>
+        </div>
       </div>
     )
   }
@@ -237,6 +241,7 @@ export function AdminPage() {
         <StockEditor
           station={view.station}
           mode="admin"
+          staffName={user.name}
           onSignOut={() => setView({ kind: 'list' })}
         />
       </section>
@@ -285,6 +290,29 @@ export function AdminPage() {
           >
             Keluar
           </button>
+        </div>
+      </div>
+
+      <div className="admin-summary" aria-label="Ringkasan data SPBU">
+        <div className="admin-summary__card admin-summary__card--accent">
+          <span>Total SPBU</span>
+          <strong>{counts.total}</strong>
+          <small>Terdaftar di Samarinda</small>
+        </div>
+        <div className="admin-summary__card">
+          <span>Terverifikasi</span>
+          <strong>{counts.verified}</strong>
+          <small>Tampil di papan publik</small>
+        </div>
+        <div className="admin-summary__card admin-summary__card--warn">
+          <span>Menunggu verifikasi</span>
+          <strong>{counts.pending}</strong>
+          <small>Perlu ditinjau admin</small>
+        </div>
+        <div className="admin-summary__card">
+          <span>PIN terkunci</span>
+          <strong>{counts.locked}</strong>
+          <small>Buka kunci bila perlu</small>
         </div>
       </div>
 
@@ -356,12 +384,16 @@ export function AdminPage() {
         />
       ) : (
         <div className="admin-list">
-          {filtered.map((station) => {
+          {filtered.map((station, index) => {
             const isPinLocked = Boolean(
               station.locked_until && new Date(station.locked_until).getTime() > now,
             )
             return (
-              <article className="admin-card" key={station.id}>
+              <article
+                className="admin-card"
+                key={station.id}
+                style={{ animationDelay: `${Math.min(index, 8) * 45}ms` }}
+              >
                 <div className="admin-card__head">
                   <div>
                     <h2 className="station-card__name">{station.name}</h2>
@@ -396,7 +428,7 @@ export function AdminPage() {
                 </div>
 
                 <p className="station-card__age">
-                  Update tertua: {oldestAgeLabel(station, now)} &middot; Percobaan gagal:{' '}
+                  Pembaruan terlama {oldestAgeLabel(station, now)} &middot; Percobaan gagal:{' '}
                   {station.failed_attempts}
                 </p>
 

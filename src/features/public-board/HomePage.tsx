@@ -1,75 +1,19 @@
 import { Link } from 'react-router-dom'
-import { StatusPill } from '../../components/StatusPill'
-import { MAX_PLAN, usePlan } from '../../hooks/usePlan'
+import { StreetMap } from '../../components/StreetMap'
 import { useNow } from '../../hooks/useNow'
-import type { Station } from '../../lib/backend/types'
 import { isStationStale } from '../../lib/time'
 import { useStations } from './useStations'
 import { BoardPage } from './BoardPage'
-
-function best(s: Station) {
-  const st = s.fuel_stocks.map((f) => f.status)
-  return st.includes('tersedia')
-    ? 'tersedia'
-    : st.includes('terbatas')
-      ? 'terbatas'
-      : st.includes('kosong')
-        ? 'kosong'
-        : 'unknown'
-}
+import { PlanPanel } from './PlanPanel'
 
 /** Gulir halus ke papan BBM dari tombol CTA di hero. */
 function scrollToBoard() {
   document.getElementById('papan-bbm')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
-function PlanStrip() {
-  const plan = usePlan()
-  const { data } = useStations()
-  const picked = plan.ids
-    .map((id) => data?.find((s) => s.id === id))
-    .filter((s): s is Station => Boolean(s))
-  if (picked.length === 0) return null
-  return (
-    <section className="plan" aria-label="Rencana perjalanan">
-      <div className="plan__head">
-        <h2>Rencana perjalanan</h2>
-        <span>
-          {picked.length} / {MAX_PLAN} SPBU
-        </span>
-        <button type="button" onClick={plan.clear}>
-          Kosongkan
-        </button>
-      </div>
-      <ol className="plan__list">
-        {picked.map((s, i) => (
-          <li key={s.id}>
-            <span className="plan__n">{String(i + 1).padStart(2, '0')}</span>
-            <Link to={`/spbu/${s.id}`}>{s.name}</Link>
-            <StatusPill status={best(s)} />
-            <a
-              href={
-                s.latitude != null && s.longitude != null
-                  ? `https://www.openstreetmap.org/directions?to=${s.latitude}%2C${s.longitude}`
-                  : `https://www.openstreetmap.org/search?query=${encodeURIComponent(s.name)}`
-              }
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Rute
-            </a>
-            <button
-              type="button"
-              aria-label={`Hapus ${s.name} dari rencana`}
-              onClick={() => plan.remove(s.id)}
-            >
-              Hapus
-            </button>
-          </li>
-        ))}
-      </ol>
-    </section>
-  )
+/** Gulir halus ke peta sebaran SPBU di beranda. */
+function scrollToMap() {
+  document.getElementById('peta-spbu')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
 /** Gambar utama seksi: visual SPBU Pertamina, didampingi teks agar tidak
@@ -125,7 +69,7 @@ export function HomePage() {
     <>
       <section className="hero hero--photo" aria-labelledby="hero-title">
         <div className="hero__bg" aria-hidden="true">
-          <picture>
+          <picture className="hero__bg-img hero__bg-img--day">
             <source
               media="(max-width: 960px)"
               srcSet="/img/hero-samarinda-960.webp"
@@ -134,6 +78,28 @@ export function HomePage() {
             <source srcSet="/img/hero-samarinda-1440.webp" type="image/webp" />
             <img src="/img/hero-samarinda-960.webp" alt="" />
           </picture>
+          <picture className="hero__bg-img hero__bg-img--night">
+            <source
+              media="(max-width: 960px)"
+              srcSet="/img/hero-samarinda-night-960.webp"
+              type="image/webp"
+            />
+            <source srcSet="/img/hero-samarinda-night-1440.webp" type="image/webp" />
+            <img
+              src="/img/hero-samarinda-night-960.webp"
+              alt=""
+              loading="eager"
+              onError={(e) => {
+                const img = e.currentTarget
+                img.onerror = null
+                img.src = '/img/hero-samarinda-960.webp'
+                const picture = img.parentElement
+                picture?.querySelectorAll('source').forEach((s) => s.remove())
+                img.style.filter = 'brightness(0.38) saturate(0.55) hue-rotate(185deg) contrast(1.1)'
+              }}
+            />
+          </picture>
+          <div className="hero__glow" />
         </div>
         <div className="hero__inner">
           <p className="hero__eyebrow">Samarinda · Kalimantan Timur</p>
@@ -149,7 +115,10 @@ export function HomePage() {
             <button type="button" className="btn btn--primary" onClick={scrollToBoard}>
               Lihat papan BBM
             </button>
-            <Link className="btn btn--ghost" to="/petugas">
+            <button type="button" className="btn btn--ghost hero__btn-ghost" onClick={scrollToMap}>
+              Lihat peta SPBU
+            </button>
+            <Link className="btn btn--ghost hero__btn-ghost" to="/petugas">
               Masuk sebagai petugas
             </Link>
           </div>
@@ -159,7 +128,7 @@ export function HomePage() {
               <dd className="stat__value">{available}</dd>
             </div>
             <div className="stat">
-              <dt className="stat__label">Data segar di bawah 3 jam</dt>
+              <dt className="stat__label">Pembaruan di bawah 3 jam</dt>
               <dd className="stat__value">{fresh}</dd>
             </div>
             <div className="stat">
@@ -170,8 +139,14 @@ export function HomePage() {
         </div>
       </section>
 
+      {stations.length > 0 && (
+        <div id="peta-spbu" className="home-map">
+          <StreetMap stations={stations} fuelFilter="all" userCoords={null} />
+        </div>
+      )}
+
       <FeaturedStrip />
-      <PlanStrip />
+      <PlanPanel />
       <BoardPage />
     </>
   )

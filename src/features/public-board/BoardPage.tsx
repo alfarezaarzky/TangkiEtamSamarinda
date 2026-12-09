@@ -43,7 +43,6 @@ export function BoardPage() {
   const [district, setDistrict] = useState<string>('all')
   const [fuelFilter, setFuelFilter] = useState<'all' | FuelType>('all')
   const [includeLimited, setIncludeLimited] = useState(false)
-  const [onlyFresh, setOnlyFresh] = useState(false)
   const [only24Hours, setOnly24Hours] = useState(false)
   const [onlyFavorites, setOnlyFavorites] = useState(false)
   const [sortOrder, setSortOrder] = useState<SortOrder>('name')
@@ -65,7 +64,6 @@ export function BoardPage() {
       district,
       fuelFilter,
       includeLimited,
-      onlyFresh,
       only24Hours,
       onlyFavorites,
       favoriteIds,
@@ -78,7 +76,6 @@ export function BoardPage() {
     district,
     fuelFilter,
     includeLimited,
-    onlyFresh,
     only24Hours,
     onlyFavorites,
     favoriteIds,
@@ -91,7 +88,6 @@ export function BoardPage() {
     Boolean(query) ||
     district !== 'all' ||
     fuelFilter !== 'all' ||
-    onlyFresh ||
     only24Hours ||
     onlyFavorites
 
@@ -100,7 +96,6 @@ export function BoardPage() {
     setDistrict('all')
     setFuelFilter('all')
     setIncludeLimited(false)
-    setOnlyFresh(false)
     setOnly24Hours(false)
     setOnlyFavorites(false)
   }
@@ -180,22 +175,6 @@ export function BoardPage() {
           </select>
 
           <select
-            aria-label="BBM"
-            className="select-compact"
-            value={fuelFilter}
-            onChange={(event) =>
-              setFuelFilter(event.target.value as 'all' | FuelType)
-            }
-          >
-            <option value="all">Semua BBM</option>
-            {FUEL_TYPES.map((fuel) => (
-              <option key={fuel.key} value={fuel.key}>
-                {fuel.label}
-              </option>
-            ))}
-          </select>
-
-          <select
             aria-label="Urutkan"
             className="select-compact"
             value={sortOrder}
@@ -208,6 +187,38 @@ export function BoardPage() {
               Terdekat
             </option>
           </select>
+        </div>
+
+        <div className="fuel-filter" role="group" aria-label="Saring jenis BBM">
+          <button
+            type="button"
+            className={
+              fuelFilter === 'all' ? 'fuel-chip fuel-chip--active' : 'fuel-chip'
+            }
+            aria-pressed={fuelFilter === 'all'}
+            onClick={() => setFuelFilter('all')}
+          >
+            Semua BBM
+          </button>
+          {FUEL_TYPES.map((fuel) => (
+            <button
+              key={fuel.key}
+              type="button"
+              className={
+                fuelFilter === fuel.key
+                  ? 'fuel-chip fuel-chip--active'
+                  : 'fuel-chip'
+              }
+              aria-pressed={fuelFilter === fuel.key}
+              onClick={() => setFuelFilter(fuel.key)}
+            >
+              <span
+                className={`fuel-dot fuel-dot--${fuel.key}`}
+                aria-hidden="true"
+              />
+              {fuel.label}
+            </button>
+          ))}
         </div>
 
         <div className="board-toolbar__chips">
@@ -225,15 +236,6 @@ export function BoardPage() {
               : gpsStatus === 'active'
                 ? 'GPS aktif'
                 : 'Terdekat'}
-          </button>
-
-          <button
-            type="button"
-            className={onlyFresh ? 'filter-chip filter-chip--active' : 'filter-chip'}
-            onClick={() => setOnlyFresh((prev) => !prev)}
-            aria-pressed={onlyFresh}
-          >
-            Segar
           </button>
 
           <button

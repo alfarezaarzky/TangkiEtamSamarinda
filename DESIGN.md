@@ -96,11 +96,11 @@ images:
 roles:
   staff: >-
     Petugas dapat memperbarui stok di SEMUA SPBU aktif (dilindungi PIN
-    per SPBU, kuota 8/jam + jeda 3 menit). Tidak ada jalur menambah,
-    menghapus, atau mengubah data SPBU dari panel petugas.
+    per SPBU, tanpa kuota pembaruan). Tidak ada jalur menambah,
+    menghapus, mengubah data SPBU, atau mengganti PIN dari panel petugas.
   admin: >-
     Hak akses penuh: tambah SPBU (langsung terverifikasi), ubah data
     (nama/alamat/nomor/kecamatan/jam/koordinat), hapus permanen
     (berjenjang: riwayat + PIN ikut terhapus), verifikasi, aktif/
-    nonaktif, reset PIN, dan perbarui stok tanpa kuota.
+    nonaktif, ganti/reset PIN, dan perbarui stok tanpa PIN SPBU.
 
