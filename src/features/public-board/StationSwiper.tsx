@@ -69,16 +69,15 @@ function StationSlide({
 /**
  * Swiper ringkas berisi informasi umum SPBU. Menghormati prefers-reduced-motion.
  */
-export function StationSwiper({ stations, autoMs = 2800 }: StationSwiperProps) {
+export function StationSwiper({ stations, autoMs = 3500 }: StationSwiperProps) {
   const [index, setIndex] = useState(0)
-  const [paused, setPaused] = useState(false)
   const regionId = useId()
   const viewportRef = useRef<HTMLDivElement>(null)
   const count = stations.length
   const activeIndex = count ? index % count : 0
 
   useEffect(() => {
-    if (count <= 1 || paused) return
+    if (count <= 1) return
     if (
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -89,7 +88,7 @@ export function StationSwiper({ stations, autoMs = 2800 }: StationSwiperProps) {
       setIndex((current) => (current + 1) % count)
     }, autoMs)
     return () => window.clearInterval(timer)
-  }, [count, paused, autoMs])
+  }, [count, autoMs])
 
   useEffect(() => {
     const viewport = viewportRef.current
@@ -115,13 +114,6 @@ export function StationSwiper({ stations, autoMs = 2800 }: StationSwiperProps) {
       className="station-swiper"
       aria-roledescription="carousel"
       aria-label="Kartu SPBU di Samarinda"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocusCapture={() => setPaused(true)}
-      onBlurCapture={() => setPaused(false)}
-      onPointerDown={() => setPaused(true)}
-      onPointerUp={() => setPaused(false)}
-      onPointerCancel={() => setPaused(false)}
     >
       <div className="station-swiper__carousel">
         <div

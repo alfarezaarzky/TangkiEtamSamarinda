@@ -59,7 +59,7 @@ describe('StationSwiper', () => {
   it('berpindah otomatis dengan interval pendek', () => {
     vi.useFakeTimers()
     try {
-      render(
+      const { container } = render(
         <StationSwiper
           stations={[
             makeStation('station-1', 'SPBU Pertama'),
@@ -67,14 +67,24 @@ describe('StationSwiper', () => {
           ]}
         />,
       )
+      const viewport = container.querySelector<HTMLElement>('.station-swiper__viewport')
+      if (!viewport) throw new Error('Viewport swiper tidak ditemukan.')
+      Object.defineProperty(viewport, 'clientWidth', { configurable: true, value: 200 })
+      Object.defineProperty(viewport, 'scrollTo', {
+        configurable: true,
+        value: ({ left }: ScrollToOptions) => {
+          viewport.scrollLeft = left ?? 0
+        },
+      })
 
       act(() => {
-        vi.advanceTimersByTime(2800)
+        vi.advanceTimersByTime(3500)
       })
 
       expect(
         screen.getByRole('tab', { name: 'SPBU 2: SPBU Kedua' }),
       ).toHaveAttribute('aria-selected', 'true')
+      expect(viewport.scrollLeft).toBe(200)
     } finally {
       vi.useRealTimers()
     }

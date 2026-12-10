@@ -16,9 +16,8 @@ interface InfoSwiperProps {
 }
 
 /**
- * Slider informatif ringan tanpa dependensi: geser otomatis (dijeda saat
- * hover/fokus), tombol sebelumnya/berikutnya, dan indikator titik yang
- * dapat diklik. Menghormati prefers-reduced-motion.
+ * Slider informatif ringan tanpa dependensi dengan perpindahan otomatis dan
+ * indikator titik yang dapat diklik. Menghormati prefers-reduced-motion.
  */
 export function InfoSwiper({
   slides,
@@ -27,14 +26,13 @@ export function InfoSwiper({
   className,
 }: InfoSwiperProps) {
   const [index, setIndex] = useState(0)
-  const [paused, setPaused] = useState(false)
   const regionId = useId()
   const rootRef = useRef<HTMLDivElement>(null)
 
   const count = slides.length
 
   useEffect(() => {
-    if (count <= 1 || paused) return
+    if (count <= 1) return
     if (
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -45,7 +43,7 @@ export function InfoSwiper({
       setIndex((current) => (current + 1) % count)
     }, autoMs)
     return () => window.clearInterval(timer)
-  }, [count, paused, autoMs])
+  }, [count, autoMs])
 
   if (count === 0) return null
 
@@ -57,10 +55,6 @@ export function InfoSwiper({
       className={className ? `info-swiper ${className}` : 'info-swiper'}
       aria-roledescription="carousel"
       aria-label={label}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocusCapture={() => setPaused(true)}
-      onBlurCapture={() => setPaused(false)}
     >
       <div className="info-swiper__viewport">
         <div
