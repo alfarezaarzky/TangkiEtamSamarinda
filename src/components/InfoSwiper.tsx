@@ -13,6 +13,7 @@ interface InfoSwiperProps {
   label?: string
   autoMs?: number
   className?: string
+  interactive?: boolean
 }
 
 /**
@@ -24,6 +25,7 @@ export function InfoSwiper({
   label = 'Informasi',
   autoMs = 4000,
   className,
+  interactive = true,
 }: InfoSwiperProps) {
   const [index, setIndex] = useState(0)
   const regionId = useId()
@@ -95,24 +97,39 @@ export function InfoSwiper({
       </div>
 
       <div className="info-swiper__controls">
-        <div className="info-swiper__dots" role="tablist" aria-label="Pilih info">
-          {slides.map((slide, slideIndex) => (
-            <button
-              key={`dot-${slide.title}-${slideIndex}`}
-              type="button"
-              role="tab"
-              className={
-                slideIndex === activeIndex
-                  ? 'info-swiper__dot info-swiper__dot--active'
-                  : 'info-swiper__dot'
-              }
-              aria-selected={slideIndex === activeIndex}
-              aria-controls={`${regionId}-slide-${slideIndex}`}
-              aria-label={`Info ${slideIndex + 1}: ${slide.title}`}
-              onClick={() => setIndex(slideIndex)}
-            />
-          ))}
-        </div>
+        {interactive ? (
+          <div className="info-swiper__dots" role="tablist" aria-label="Pilih info">
+            {slides.map((slide, slideIndex) => (
+              <button
+                key={`dot-${slide.title}-${slideIndex}`}
+                type="button"
+                role="tab"
+                className={
+                  slideIndex === activeIndex
+                    ? 'info-swiper__dot info-swiper__dot--active'
+                    : 'info-swiper__dot'
+                }
+                aria-selected={slideIndex === activeIndex}
+                aria-controls={`${regionId}-slide-${slideIndex}`}
+                aria-label={`Info ${slideIndex + 1}: ${slide.title}`}
+                onClick={() => setIndex(slideIndex)}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="info-swiper__dots" aria-hidden="true">
+            {slides.map((slide, slideIndex) => (
+              <span
+                key={`dot-${slide.title}-${slideIndex}`}
+                className={
+                  slideIndex === activeIndex
+                    ? 'info-swiper__dot info-swiper__dot--active'
+                    : 'info-swiper__dot'
+                }
+              />
+            ))}
+          </div>
+        )}
 
         <div className="info-swiper__nav">
           <span className="info-swiper__count" aria-hidden="true">

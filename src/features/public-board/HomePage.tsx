@@ -1,12 +1,13 @@
 import { useState } from 'react'
+import { FuelPriceKpi } from '../../components/FuelPriceKpi'
 import { InfoSwiper } from '../../components/InfoSwiper'
+import { IntroSplash } from '../../components/IntroSplash'
 import { useNow } from '../../hooks/useNow'
 import { PUBLIC_INFO_SLIDES } from '../../lib/infoSlides'
 import { isStationStale } from '../../lib/time'
 import { useStations } from './useStations'
 import { BoardPage } from './BoardPage'
 import { PlanPanel } from './PlanPanel'
-import { StationSwiper } from './StationSwiper'
 
 /** Gulir halus ke papan BBM dari tombol CTA di hero. */
 function scrollToBoard() {
@@ -15,12 +16,12 @@ function scrollToBoard() {
 
 /**
  * Halaman depan: hero tipografis (foto jalan Samarinda sebagai latar atas)
- * dengan angka kota hari ini, info singkat, kartu SPBU
- * pilihan, rencana perjalanan, lalu papan daftar lengkap.
+ * dengan angka kota hari ini, rencana perjalanan, papan daftar lengkap,
+ * lalu swiper informasi tepat di atas footer.
  */
 export function HomePage() {
   const [boardViewMode, setBoardViewMode] = useState<'list' | 'map'>('list')
-  const { data } = useStations()
+  const { data, isPending } = useStations()
   const now = useNow(60_000)
   const stations = data ?? []
   const fresh = stations.filter((s) => !isStationStale(s, now)).length
@@ -35,9 +36,10 @@ export function HomePage() {
 
   return (
     <>
+      <IntroSplash ready={!isPending} />
       <section className="hero hero--photo" aria-labelledby="hero-title">
         <div className="hero__bg" aria-hidden="true">
-          <picture className="hero__bg-img hero__bg-img--day">
+          <picture className="hero__bg-img">
             <source
               media="(max-width: 960px)"
               srcSet="/img/hero-samarinda-960.webp"
@@ -46,28 +48,6 @@ export function HomePage() {
             <source srcSet="/img/hero-samarinda-1440.webp" type="image/webp" />
             <img src="/img/hero-samarinda-960.webp" alt="" />
           </picture>
-          <picture className="hero__bg-img hero__bg-img--night">
-            <source
-              media="(max-width: 960px)"
-              srcSet="/img/hero-samarinda-night-960.webp"
-              type="image/webp"
-            />
-            <source srcSet="/img/hero-samarinda-night-1440.webp" type="image/webp" />
-            <img
-              src="/img/hero-samarinda-night-960.webp"
-              alt=""
-              loading="eager"
-              onError={(e) => {
-                const img = e.currentTarget
-                img.onerror = null
-                img.src = '/img/hero-samarinda-960.webp'
-                const picture = img.parentElement
-                picture?.querySelectorAll('source').forEach((s) => s.remove())
-                img.style.filter = 'brightness(0.38) saturate(0.55) hue-rotate(185deg) contrast(1.1)'
-              }}
-            />
-          </picture>
-          <div className="hero__glow" />
         </div>
         <div className="hero__inner">
           <h2 className="hero__place">
@@ -106,16 +86,17 @@ export function HomePage() {
         </div>
       </section>
 
-      <InfoSwiper
-        slides={PUBLIC_INFO_SLIDES}
-        label="Info singkat seputar BBM dan SPBU"
-        className="home-swiper"
-      />
-      <StationSwiper stations={stations} />
       <PlanPanel />
       <BoardPage
         viewMode={boardViewMode}
         onViewModeChange={setBoardViewMode}
+      />
+      {data && <FuelPriceKpi stations={data} />}
+      <InfoSwiper
+        slides={PUBLIC_INFO_SLIDES}
+        label="Info singkat seputar BBM dan SPBU"
+        className="home-swiper"
+        interactive={false}
       />
     </>
   )

@@ -109,10 +109,10 @@ export function SamarindaMap({
             aria-label="Peta skematis Sungai Mahakam dan titik lokasi SPBU Pertamina di Kota Samarinda"
           >
             {/* Latar area daratan */}
-            <rect x="0" y="0" width="800" height="520" fill="#eef3f1" />
+            <rect x="0" y="0" width="800" height="520" fill="var(--surface)" />
 
             {/* Grid koordinat halus */}
-            <g stroke="#dce5e2" strokeWidth="1">
+            <g stroke="var(--outline-variant)" strokeWidth="1">
               <line x1="0" y1="130" x2="800" y2="130" />
               <line x1="0" y1="260" x2="800" y2="260" />
               <line x1="0" y1="390" x2="800" y2="390" />
@@ -122,7 +122,7 @@ export function SamarindaMap({
             </g>
 
             {/* Koridor jalan utama Samarinda (skematis) */}
-            <g stroke="#d5dfdc" strokeWidth="4" fill="none" strokeLinecap="round">
+            <g stroke="var(--surface-container-high)" strokeWidth="4" fill="none" strokeLinecap="round">
               {/* Koridor utara: AW Syahranie - PM Noor - DI Panjaitan */}
               <path d="M 240 165 L 400 115 L 545 100 L 580 185" />
               {/* Koridor Juanda - Kesuma Bangsa - Urip Sumoharjo */}
@@ -137,20 +137,21 @@ export function SamarindaMap({
             <path
               d="M 110 495 C 155 430, 175 380, 235 370 C 295 360, 320 330, 385 312 C 455 295, 505 292, 575 335 C 645 378, 705 405, 785 435"
               fill="none"
-              stroke="#a8d1e7"
+              stroke="var(--primary)"
               strokeWidth="26"
               strokeLinecap="round"
+              opacity="0.28"
             />
             <path
               d="M 110 495 C 155 430, 175 380, 235 370 C 295 360, 320 330, 385 312 C 455 295, 505 292, 575 335 C 645 378, 705 405, 785 435"
               fill="none"
-              stroke="#cbe4f2"
+              stroke="var(--primary-container)"
               strokeWidth="12"
               strokeLinecap="round"
             />
 
             {/* Jembatan utama */}
-            <g stroke="#5c6f73" strokeWidth="3.5" strokeLinecap="round">
+            <g stroke="var(--on-surface-variant)" strokeWidth="3.5" strokeLinecap="round">
               {/* Jembatan Mahulu */}
               <line x1="175" y1="365" x2="205" y2="410" />
               {/* Jembatan Mahakam / Kembar */}
@@ -164,7 +165,7 @@ export function SamarindaMap({
               y="328"
               fontSize="11"
               fontWeight="600"
-              fill="#3e728e"
+              fill="var(--tone-blue)"
               fontFamily="var(--font-body)"
             >
               Sungai Mahakam
@@ -181,7 +182,7 @@ export function SamarindaMap({
                   textAnchor="middle"
                   fontSize="11"
                   fontWeight="700"
-                  fill="#667a76"
+                  fill="var(--on-surface-variant)"
                   style={{ textTransform: 'uppercase', letterSpacing: '0.04em' }}
                 >
                   {item.label}
@@ -192,8 +193,8 @@ export function SamarindaMap({
             {/* Posisi pengguna jika GPS aktif */}
             {userPos && (
               <g transform={`translate(${userPos.x}, ${userPos.y})`}>
-                <circle r="14" fill="rgba(11, 107, 203, 0.2)" />
-                <circle r="6" fill="#0b6bcb" stroke="#fff" strokeWidth="2" />
+                <circle r="14" fill="var(--primary)" opacity="0.2" />
+                <circle r="6" fill="var(--primary)" stroke="var(--surface)" strokeWidth="2" />
               </g>
             )}
           </svg>

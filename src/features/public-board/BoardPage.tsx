@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { EmptyState } from '../../components/EmptyState'
 import { OfflineNotice } from '../../components/OfflineNotice'
 import { StreetMap } from '../../components/StreetMap'
@@ -375,21 +375,15 @@ export function BoardPage({
           ) : (
             <div className="station-grid">
               {filtered.map((station, index) => (
-                <Fragment key={station.id}>
-                  {index > 0 && (
-                    <div className="station-divider" aria-hidden="true">
-                      <span className="station-divider__dot" />
-                    </div>
-                  )}
-                  <StationCard
-                    station={station}
-                    now={now}
-                    index={index}
-                    distanceKm={getStationDistanceKm(station, userCoords)}
-                    isFavorite={isFavorite(station.id)}
-                    onToggleFavorite={toggleFavorite}
-                  />
-                </Fragment>
+                <StationCard
+                  key={station.id}
+                  station={station}
+                  now={now}
+                  index={index}
+                  distanceKm={getStationDistanceKm(station, userCoords)}
+                  isFavorite={isFavorite(station.id)}
+                  onToggleFavorite={toggleFavorite}
+                />
               ))}
             </div>
           )}

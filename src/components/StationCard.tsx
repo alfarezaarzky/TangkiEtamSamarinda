@@ -53,81 +53,85 @@ export function StationCard({
       }
       style={cardStyle}
     >
-      <div className="station-card__head">
-        <div className="station-card__title-wrap">
-          <div className="station-card__top-tags">
-            {station.code && (
-              <span className="station-card__code">{station.code}</span>
-            )}
-            {station.district && (
-              <span className="station-card__district">
-                <MapPinIcon width={11} height={11} />
-                {station.district}
-              </span>
-            )}
-            {station.operational_hours && (
-              <span
-                className={
-                  is24Hours
-                    ? 'station-card__hours station-card__hours--24'
-                    : 'station-card__hours'
+      <div className="station-card__body">
+        <div className="station-card__identity">
+          <div className="station-card__head">
+            <div className="station-card__title-wrap">
+              <div className="station-card__top-tags">
+                {station.code && (
+                  <span className="station-card__code">{station.code}</span>
+                )}
+                {station.district && (
+                  <span className="station-card__district">
+                    <MapPinIcon width={11} height={11} />
+                    {station.district}
+                  </span>
+                )}
+                {station.operational_hours && (
+                  <span
+                    className={
+                      is24Hours
+                        ? 'station-card__hours station-card__hours--24'
+                        : 'station-card__hours'
+                    }
+                  >
+                    {station.operational_hours}
+                  </span>
+                )}
+                {distanceLabel && (
+                  <span className="station-card__distance">~{distanceLabel}</span>
+                )}
+              </div>
+              <h2 className="station-card__name">
+                <Link to={`/spbu/${station.id}`}>{station.name}</Link>
+              </h2>
+            </div>
+
+            {onToggleFavorite && (
+              <button
+                type="button"
+                className={isFavorite ? 'fav-btn fav-btn--active' : 'fav-btn'}
+                aria-label={
+                  isFavorite
+                    ? `Hapus ${station.name} dari favorit`
+                    : `Simpan ${station.name} ke favorit`
                 }
+                aria-pressed={isFavorite}
+                onClick={() => onToggleFavorite(station.id)}
+                title={isFavorite ? 'Hapus dari favorit' : 'Simpan sebagai SPBU favorit'}
               >
-                {station.operational_hours}
-              </span>
-            )}
-            {distanceLabel && (
-              <span className="station-card__distance">~{distanceLabel}</span>
+                <StarIcon width={16} height={16} filled={isFavorite} />
+              </button>
             )}
           </div>
-          <h2 className="station-card__name">
-            <Link to={`/spbu/${station.id}`}>{station.name}</Link>
-          </h2>
-        </div>
 
-        {onToggleFavorite && (
-          <button
-            type="button"
-            className={isFavorite ? 'fav-btn fav-btn--active' : 'fav-btn'}
-            aria-label={
-              isFavorite
-                ? `Hapus ${station.name} dari favorit`
-                : `Simpan ${station.name} ke favorit`
-            }
-            aria-pressed={isFavorite}
-            onClick={() => onToggleFavorite(station.id)}
-            title={isFavorite ? 'Hapus dari favorit' : 'Simpan sebagai SPBU favorit'}
-          >
-            <StarIcon width={16} height={16} filled={isFavorite} />
-          </button>
-        )}
-      </div>
+          {(isPending || stale || station.queue_level !== 'unknown') && (
+            <div className="station-card__badges">
+              {isPending && <VerificationBadge />}
+              {stale && <StaleBadge />}
+              {station.queue_level !== 'unknown' && (
+                <QueueBadge level={station.queue_level} />
+              )}
+            </div>
+          )}
 
-      {(isPending || stale || station.queue_level !== 'unknown') && (
-        <div className="station-card__badges">
-          {isPending && <VerificationBadge />}
-          {stale && <StaleBadge />}
-          {station.queue_level !== 'unknown' && (
-            <QueueBadge level={station.queue_level} />
+          {station.note_text && (
+            <section className="station-card__section" aria-label="Catatan petugas">
+              <span className="station-card__section-label">Catatan petugas</span>
+              <div className="station-card__note">{station.note_text}</div>
+            </section>
           )}
         </div>
-      )}
 
-      <section className="station-card__section" aria-label="Status BBM">
-        <span className="station-card__section-label">Status BBM</span>
-        <div className="fuel-list">
-          {station.fuel_stocks.map((stock) => (
-            <FuelRow key={stock.fuel_type} stock={stock} now={now} />
-          ))}
-        </div>
-      </section>
-
-      {station.note_text && (
-        <section className="station-card__section" aria-label="Catatan petugas">
-          <span className="station-card__section-label">Catatan petugas</span>
-          <div className="station-card__note">{station.note_text}</div>
+        <section className="station-card__section" aria-label="Status BBM">
+          <span className="station-card__section-label">Status BBM</span>
+          <div className="fuel-list">
+            {station.fuel_stocks.map((stock) => (
+              <FuelRow key={stock.fuel_type} stock={stock} now={now} />
+            ))}
+          </div>
         </section>
-      )}
+      </div>
 
       <div className="station-card__foot">
         <span className="station-card__age">{oldestAgeLabel(station, now)}</span>

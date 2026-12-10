@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom'
 import { TabBar } from './TabBar'
-import { ThemeToggle } from './ThemeToggle'
 
 export function Header() {
   return (
@@ -26,9 +25,6 @@ export function Header() {
         </Link>
         <div className="site-header__nav">
           <TabBar variant="header" />
-          <div className="site-header__actions">
-            <ThemeToggle />
-          </div>
         </div>
       </div>
     </header>

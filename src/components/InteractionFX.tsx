@@ -3,7 +3,7 @@ import { useEffect } from 'react'
 /**
  * Efek interaksi global:
  * - Magnetik: kontrol bergeser halus saat kursor mendekat (bukan hanya hover).
- * - Sorotan: kartu memancarkan cahaya lembut yang mengikuti kursor.
+ * - Sorotan: batas kartu menguat saat penunjuk mendekat.
  * - Ripple: gelombang kecil dari titik klik pada tombol dan chip.
  *
  * Hanya aktif pada perangkat berpenunjuk presisi (mouse/trackpad) dan
@@ -13,7 +13,6 @@ import { useEffect } from 'react'
 const MAGNET_SELECTOR = [
   '.btn',
   '.tab',
-  '.theme-toggle',
   '.fav-btn',
   '.filter-chip',
   '.fuel-chip',
@@ -27,7 +26,6 @@ const MAGNET_SELECTOR = [
   '.lv-quick button',
   '.quick-chips button',
   '.status-selector__options label',
-  '.intro-splash__skip',
   '.detail__back',
   '.sc__brand',
   '.station-card__map-link',
@@ -40,9 +38,11 @@ const SPOTLIGHT_SELECTOR = [
   '.admin-summary__card',
   '.picker-item',
   '.picker-stat',
+  '.scon__card',
   '.plan',
   '.detail-photo',
   '.detail__card',
+  '.staff-panel--auth',
   '.staff-subcard',
   '.level-input',
   '.session-bar',
@@ -55,7 +55,6 @@ const RIPPLE_SELECTOR = [
   '.filter-chip',
   '.fuel-chip',
   '.fav-btn',
-  '.theme-toggle',
   '.view-toggle__btn',
   '.station-card__plan-btn',
   '.plan__icon-btn',
@@ -66,14 +65,66 @@ const RIPPLE_SELECTOR = [
   '.lv-quick button',
   '.quick-chips button',
   '.status-selector__options label',
-  '.intro-splash__skip',
   '.picker-item',
+].join(',')
+
+const SCROLL_REVEAL_SELECTOR = [
+  '.info-swiper',
+  '.info-swiper__slide',
+  '.plan',
+  '.plan > *',
+  '.board-masthead__title',
+  '.board-section__eyebrow',
+  '.board-section__title',
+  '.board-section__hint',
+  '.board-section__meta',
+  '.station-card',
+  '.station-card__name',
+  '.station-card__note',
+  '.station-card__section-label',
+  '.featured-strip__fig img',
+  '.detail__section',
+  '.detail-photo',
+  '.station-map',
+  '.home-map',
+  '.page-title',
+  '.page-subtitle',
+  '.staff-panel',
+  '.staff-panel__title',
+  '.staff-panel__desc',
+  '.staff-layout > *',
+  '.sc__steps',
+  '.scon__card',
+  '.picker-stat',
+  '.picker-item',
+  '.staff-subcard',
+  '.session-bar',
+  '.level-input',
+  '.section-title',
+  '.admin-layout > *',
+  '.admin-summary__card',
+  '.admin-card',
+  '.admin-user',
+].join(',')
+
+const TILT_SELECTOR = [
+  '.station-card',
+  '.admin-card',
+  '.admin-summary__card',
+  '.picker-item',
+  '.picker-stat',
+  '.scon__card',
+  '.staff-panel--auth',
+  '.staff-subcard',
+  '.plan',
+  '.detail__card',
 ].join(',')
 
 const MAGNET_REACH = 72
 const MAGNET_STRENGTH = 0.24
 const MAGNET_MAX = 9
 const SPOTLIGHT_REACH = 56
+const PARALLAX_MAX = 28
 const EASING = 0.22
 const SETTLE = 0.08
 
@@ -107,14 +158,97 @@ export function InteractionFX() {
     const pointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)')
 
     let enabled = !motionQuery.matches && pointerQuery.matches
+    let revealObserver: IntersectionObserver | null = null
     let magnetEls: HTMLElement[] = []
     let spotlightEls: HTMLElement[] = []
+    let tiltEls: HTMLElement[] = []
+    let parallaxEls: HTMLElement[] = []
     let markers: HTMLElement[] = []
     let raf = 0
+    let parallaxRaf = 0
     let refreshTimer = 0
 
     const pointer: Point = { x: 0, y: 0, active: false }
     const magnetState = new WeakMap<HTMLElement, MagnetState>()
+
+    function refreshRevealTargets() {
+      if (!revealObserver) return
+      for (const el of document.querySelectorAll<HTMLElement>(SCROLL_REVEAL_SELECTOR)) {
+        if (el.classList.contains('scroll-reveal')) continue
+        el.classList.add('scroll-reveal')
+        const siblings = el.parentElement ? Array.from(el.parentElement.children) : []
+        const siblingIndex = siblings.indexOf(el)
+        el.style.setProperty(
+          '--scroll-reveal-delay',
+          `${Math.min(Math.max(siblingIndex, 0), 5) * 55}ms`,
+        )
+        revealObserver.observe(el)
+      }
+    }
+
+    function clearScrollReveal() {
+      revealObserver?.disconnect()
+      revealObserver = null
+      document.documentElement.classList.remove('has-scroll-reveal')
+      for (const el of document.querySelectorAll<HTMLElement>('.scroll-reveal')) {
+        el.classList.remove('scroll-reveal', 'scroll-reveal--visible')
+        el.style.removeProperty('--scroll-reveal-delay')
+      }
+    }
+
+    function clearParallax() {
+      for (const el of parallaxEls) {
+        el.style.removeProperty('--parallax-offset')
+      }
+    }
+
+    function updateParallax() {
+      parallaxRaf = 0
+      if (motionQuery.matches) {
+        clearParallax()
+        return
+      }
+
+      for (const el of parallaxEls) {
+        if (!el.isConnected) continue
+        const speed = Number(el.dataset.parallaxSpeed)
+        if (!Number.isFinite(speed)) continue
+        const rect = el.getBoundingClientRect()
+        const previous = Number.parseFloat(el.style.getPropertyValue('--parallax-offset')) || 0
+        const centerY = rect.top + rect.height / 2 - previous
+        const offset = clamp((window.innerHeight / 2 - centerY) * speed, -PARALLAX_MAX, PARALLAX_MAX)
+        el.style.setProperty('--parallax-offset', `${offset.toFixed(1)}px`)
+      }
+    }
+
+    function scheduleParallax() {
+      if (parallaxRaf || motionQuery.matches) return
+      parallaxRaf = window.requestAnimationFrame(updateParallax)
+    }
+
+    function configureScrollReveal() {
+      if (motionQuery.matches) {
+        clearScrollReveal()
+        clearParallax()
+        return
+      }
+
+      if (!revealObserver && 'IntersectionObserver' in window) {
+        revealObserver = new IntersectionObserver(
+          (entries, observer) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue
+              entry.target.classList.add('scroll-reveal--visible')
+              observer.unobserve(entry.target)
+            }
+          },
+          { rootMargin: '0px 0px -48px 0px', threshold: 0.08 },
+        )
+        document.documentElement.classList.add('has-scroll-reveal')
+      }
+
+      refreshRevealTargets()
+    }
 
     function refreshTargets() {
       refreshTimer = 0
@@ -122,7 +256,13 @@ export function InteractionFX() {
       spotlightEls = Array.from(
         document.querySelectorAll<HTMLElement>(SPOTLIGHT_SELECTOR),
       )
+      tiltEls = Array.from(document.querySelectorAll<HTMLElement>(TILT_SELECTOR))
+      parallaxEls = Array.from(
+        document.querySelectorAll<HTMLElement>('[data-parallax-speed]'),
+      )
       markers = Array.from(document.querySelectorAll<HTMLElement>(RIPPLE_SELECTOR))
+      refreshRevealTargets()
+      scheduleParallax()
 
       for (const el of magnetEls) if (!magnetState.has(el)) magnetState.set(el, { x: 0, y: 0, scale: 1 })
 
@@ -130,6 +270,7 @@ export function InteractionFX() {
       for (const el of magnetEls) if (!markerSet.has(el)) markers.push(el)
 
       for (const el of spotlightEls) el.classList.add('fx-spotlight')
+      for (const el of tiltEls) el.classList.add('fx-tilt')
 
       // Bersihkan kelas magnetik pada elemen yang sudah tidak menjadi target.
       for (const el of document.querySelectorAll<HTMLElement>('.fx-magnetic')) {
@@ -144,6 +285,13 @@ export function InteractionFX() {
           el.classList.remove('fx-lit')
           el.style.removeProperty('--fx-mx')
           el.style.removeProperty('--fx-my')
+        }
+      }
+      for (const el of document.querySelectorAll<HTMLElement>('.fx-tilted')) {
+        if (!el.isConnected || !tiltEls.includes(el)) {
+          el.classList.remove('fx-tilted')
+          el.style.removeProperty('--fx-rotate-x')
+          el.style.removeProperty('--fx-rotate-y')
         }
       }
     }
@@ -244,6 +392,29 @@ export function InteractionFX() {
         }
       }
 
+      for (const el of tiltEls) {
+        if (!el.isConnected) continue
+        const rect = el.getBoundingClientRect()
+        const within =
+          pointer.active &&
+          px >= rect.left &&
+          px <= rect.right &&
+          py >= rect.top &&
+          py <= rect.bottom
+
+        if (within && rect.width > 0 && rect.height > 0) {
+          const x = (px - rect.left - rect.width / 2) / (rect.width / 2)
+          const y = (py - rect.top - rect.height / 2) / (rect.height / 2)
+          el.classList.add('fx-tilted')
+          el.style.setProperty('--fx-rotate-x', `${clamp(-y * 1.6, -1.6, 1.6).toFixed(2)}deg`)
+          el.style.setProperty('--fx-rotate-y', `${clamp(x * 1.6, -1.6, 1.6).toFixed(2)}deg`)
+        } else if (el.classList.contains('fx-tilted')) {
+          el.classList.remove('fx-tilted')
+          el.style.removeProperty('--fx-rotate-x')
+          el.style.removeProperty('--fx-rotate-y')
+        }
+      }
+
       if (busy && enabled) raf = window.requestAnimationFrame(tick)
     }
 
@@ -288,6 +459,7 @@ export function InteractionFX() {
 
     function handlePreferenceChange() {
       enabled = !motionQuery.matches && pointerQuery.matches
+      configureScrollReveal()
       if (!enabled) {
         pointer.active = false
         for (const el of document.querySelectorAll<HTMLElement>('.fx-magnetic')) {
@@ -300,9 +472,18 @@ export function InteractionFX() {
           el.style.removeProperty('--fx-mx')
           el.style.removeProperty('--fx-my')
         }
+        for (const el of document.querySelectorAll<HTMLElement>('.fx-tilted')) {
+          el.classList.remove('fx-tilted')
+          el.style.removeProperty('--fx-rotate-x')
+          el.style.removeProperty('--fx-rotate-y')
+        }
         if (raf) {
           window.cancelAnimationFrame(raf)
           raf = 0
+        }
+        if (parallaxRaf) {
+          window.cancelAnimationFrame(parallaxRaf)
+          parallaxRaf = 0
         }
       } else {
         scheduleRefresh()
@@ -315,6 +496,7 @@ export function InteractionFX() {
 
     function handleScroll() {
       if (enabled) scheduleTick()
+      scheduleParallax()
     }
 
     const observer = new MutationObserver(scheduleRefresh)
@@ -330,10 +512,12 @@ export function InteractionFX() {
     motionQuery.addEventListener?.('change', handlePreferenceChange)
     pointerQuery.addEventListener?.('change', handlePreferenceChange)
 
+    configureScrollReveal()
     refreshTargets()
 
     return () => {
       observer.disconnect()
+      clearScrollReveal()
       window.removeEventListener('pointermove', handlePointerMove)
       window.removeEventListener('pointerdown', handlePointerDown)
       window.removeEventListener('pointerup', scheduleTick)
@@ -344,6 +528,7 @@ export function InteractionFX() {
       motionQuery.removeEventListener?.('change', handlePreferenceChange)
       pointerQuery.removeEventListener?.('change', handlePreferenceChange)
       if (raf) window.cancelAnimationFrame(raf)
+      if (parallaxRaf) window.cancelAnimationFrame(parallaxRaf)
       if (refreshTimer) window.clearTimeout(refreshTimer)
 
       for (const el of document.querySelectorAll<HTMLElement>('.fx-magnetic')) {
@@ -356,6 +541,12 @@ export function InteractionFX() {
         el.style.removeProperty('--fx-mx')
         el.style.removeProperty('--fx-my')
       }
+      for (const el of document.querySelectorAll<HTMLElement>('.fx-tilt, .fx-tilted')) {
+        el.classList.remove('fx-tilt', 'fx-tilted')
+        el.style.removeProperty('--fx-rotate-x')
+        el.style.removeProperty('--fx-rotate-y')
+      }
+      clearParallax()
       for (const el of document.querySelectorAll<HTMLElement>('.fx-ripple')) el.remove()
     }
   }, [])

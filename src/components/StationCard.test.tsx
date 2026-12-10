@@ -65,6 +65,16 @@ describe('StationCard', () => {
     expect(screen.queryByText('Perlu verifikasi ulang')).not.toBeInTheDocument()
   })
 
+  it('menempatkan identitas di samping status dan aksi di bawahnya', () => {
+    renderCard(makeStation())
+
+    const card = document.querySelector('.station-card')
+    const body = card?.querySelector('.station-card__body')
+    expect(body?.firstElementChild).toHaveClass('station-card__identity')
+    expect(body?.lastElementChild).toHaveAttribute('aria-label', 'Status BBM')
+    expect(card?.lastElementChild).toHaveClass('station-card__foot')
+  })
+
   it('menampilkan tanda perlu verifikasi ulang untuk data lama', () => {
     renderCard(
       makeStation({

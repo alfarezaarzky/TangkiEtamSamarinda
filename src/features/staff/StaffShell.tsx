@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { AmbientDecorations } from '../../components/AmbientDecorations'
 import { ArrowLeftIcon, CheckIcon } from '../../components/icons'
-import { ThemeToggle } from '../../components/ThemeToggle'
 import { useRealtime } from '../../hooks/useRealtime'
 import type { AuthUser } from '../../lib/backend/types'
 import '../../styles/staff.css'
@@ -32,6 +32,7 @@ export function StaffShell({
 
   return (
     <div className="sc">
+      <AmbientDecorations />
       <header className="sc__bar">
         <Link to="/petugas" className="sc__brand">
           <img src="/logo-tangki-etam.png" alt="" />
@@ -41,7 +42,6 @@ export function StaffShell({
           </span>
         </Link>
         <span className="sc__role">PETUGAS</span>
-        <ThemeToggle />
         {user && (
           <span className="sc__user" title={user.email}>
             {user.name}

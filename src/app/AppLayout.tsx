@@ -1,7 +1,7 @@
 import { Outlet, useLocation } from 'react-router-dom'
+import { AmbientDecorations } from '../components/AmbientDecorations'
 import { Footer } from '../components/Footer'
 import { Header } from '../components/Header'
-import { IntroSplash } from '../components/IntroSplash'
 import { TabBar } from '../components/TabBar'
 import { useRealtime } from '../hooks/useRealtime'
 
@@ -12,7 +12,7 @@ export function AppLayout() {
 
   return (
     <div className={isAdmin ? 'app-shell app-shell--admin' : 'app-shell'}>
-      <IntroSplash />
+      <AmbientDecorations />
       <Header />
       <main className="main-content">
         <Outlet />
