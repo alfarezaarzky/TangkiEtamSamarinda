@@ -69,7 +69,7 @@ function StationSlide({
 /**
  * Swiper ringkas berisi informasi umum SPBU. Menghormati prefers-reduced-motion.
  */
-export function StationSwiper({ stations, autoMs = 3800 }: StationSwiperProps) {
+export function StationSwiper({ stations, autoMs = 2800 }: StationSwiperProps) {
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
   const regionId = useId()
@@ -119,6 +119,9 @@ export function StationSwiper({ stations, autoMs = 3800 }: StationSwiperProps) {
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
+      onPointerDown={() => setPaused(true)}
+      onPointerUp={() => setPaused(false)}
+      onPointerCancel={() => setPaused(false)}
     >
       <div className="station-swiper__carousel">
         <div

@@ -18,8 +18,8 @@ folder [`.antislop/`](./.antislop) agar ikut dibawa proyek.
 | Panel | Cara masuk | Hak akses |
 | --- | --- | --- |
 | Publik `/` | tanpa login | lihat papan, detail SPBU, peta, favorit, rencana |
-| Petugas `/petugas` | akun petugas (email + kata sandi) lalu PIN SPBU | perbarui stok & antrean, catatan, dan foto SPBU. Tidak bisa mengganti PIN atau menambah SPBU. |
-| Admin `/admin` | akun admin (email + kata sandi) | akses penuh: perbarui stok semua SPBU tanpa PIN, tambah SPBU baru, verifikasi, aktif/nonaktif, reset PIN, buka kunci. |
+| Petugas `/petugas` | akun petugas (email + kata sandi) lalu PIN SPBU | perbarui stok, antrean, dan catatan SPBU yang ditugaskan. Tidak bisa mengunggah foto, mengganti PIN, atau menambah SPBU. |
+| Admin `/admin` | akun admin (email + kata sandi) | akses penuh: perbarui stok semua SPBU tanpa PIN, kelola foto SPBU, tambah SPBU baru, verifikasi, aktif/nonaktif, reset PIN, buka kunci. |
 
 Akun demo (mode lokal tanpa Supabase):
 
@@ -49,6 +49,7 @@ Bila `VITE_SUPABASE_URL` dan `VITE_SUPABASE_PUBLISHABLE_KEY` belum diisi, aplika
 - Realtime disimulasikan antar-tab memakai `BroadcastChannel`.
 - Terdapat 11 SPBU Pertamina di Kota Samarinda (61.751.xx & 64.751.xx; SPBU Jl. D.I. Panjaitan dihapus dari data). **PIN demo: `1111`**.
 - Logika login/peran, PIN, penguncian 5x gagal / 15 menit, dan panel admin demo berjalan di mock. Ganti PIN hanya lewat admin.
+- Foto yang diunggah admin hanya tersimpan di perangkat pada mode demo; penyimpanan publik lintas perangkat memerlukan Supabase.
 
 ## Menjalankan
 
@@ -90,6 +91,7 @@ npm run test:run   # Vitest sekali jalan
 4. Jalankan `npm run dev`. Kredensial terdeteksi otomatis dan backend Supabase dipakai.
 
 Migrasi awal ada di `supabase/migrations/20261207000000_init.sql` (sesuai PRD bagian 13) dan data contoh di `supabase/seed.sql` (khusus lokal/pengembangan).
+Migrasi `20261210000000_station_photos.sql` menyiapkan bucket publik `station-photos`; foto dapat dibaca publik, sedangkan unggah dan hapus dibatasi untuk akun admin.
 
 ### Tugas admin
 

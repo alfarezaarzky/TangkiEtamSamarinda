@@ -414,7 +414,11 @@ export function StockEditor({
         </form>
 
         <aside className="editor-aside">
-          <StaffConsole station={station} preview={preview} />
+          <StaffConsole
+            station={station}
+            preview={preview}
+            canManagePhoto={mode === 'admin'}
+          />
 
           {history.length > 0 && (
             <div className="staff-subcard">

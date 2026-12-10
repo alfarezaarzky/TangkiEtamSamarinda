@@ -1,5 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
 import type { Station } from '../../lib/backend/types'
 import { StationSwiper } from './StationSwiper'
 
@@ -34,23 +34,49 @@ describe('StationSwiper', () => {
       makeStation('station-2', 'SPBU Kedua'),
     ]
 
-    const { container } = render(<StationSwiper stations={stations} autoMs={60_000} />)
+    try {
+      const { container } = render(<StationSwiper stations={stations} autoMs={60_000} />)
 
-    expect(screen.getByRole('img', { name: 'Foto SPBU Pertama' })).toBeInTheDocument()
-    expect(
-      screen.queryByRole('button', { name: /sebelumnya|berikutnya/i }),
-    ).not.toBeInTheDocument()
+      expect(screen.getByRole('img', { name: 'Foto SPBU Pertama' })).toBeInTheDocument()
+      expect(
+        screen.queryByRole('button', { name: /sebelumnya|berikutnya/i }),
+      ).not.toBeInTheDocument()
 
-    const viewport = container.querySelector<HTMLElement>('.station-swiper__viewport')
-    if (!viewport) throw new Error('Viewport swiper tidak ditemukan.')
-    Object.defineProperty(viewport, 'clientWidth', { configurable: true, value: 200 })
-    viewport.scrollLeft = 200
-    fireEvent.scroll(viewport)
+      const viewport = container.querySelector<HTMLElement>('.station-swiper__viewport')
+      if (!viewport) throw new Error('Viewport swiper tidak ditemukan.')
+      Object.defineProperty(viewport, 'clientWidth', { configurable: true, value: 200 })
+      viewport.scrollLeft = 200
+      fireEvent.scroll(viewport)
 
-    expect(
-      screen.getByRole('tab', { name: 'SPBU 2: SPBU Kedua' }),
-    ).toHaveAttribute('aria-selected', 'true')
+      expect(
+        screen.getByRole('tab', { name: 'SPBU 2: SPBU Kedua' }),
+      ).toHaveAttribute('aria-selected', 'true')
+    } finally {
+      localStorage.removeItem('tangki:foto:station-1')
+    }
+  })
 
-    localStorage.removeItem('tangki:foto:station-1')
+  it('berpindah otomatis dengan interval pendek', () => {
+    vi.useFakeTimers()
+    try {
+      render(
+        <StationSwiper
+          stations={[
+            makeStation('station-1', 'SPBU Pertama'),
+            makeStation('station-2', 'SPBU Kedua'),
+          ]}
+        />,
+      )
+
+      act(() => {
+        vi.advanceTimersByTime(2800)
+      })
+
+      expect(
+        screen.getByRole('tab', { name: 'SPBU 2: SPBU Kedua' }),
+      ).toHaveAttribute('aria-selected', 'true')
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

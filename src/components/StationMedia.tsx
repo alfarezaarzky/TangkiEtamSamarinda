@@ -9,8 +9,8 @@ import { useStationPhoto } from '../lib/photos'
 export function StationMedia({ station }: { station: Station }) {
   const { latitude: lat, longitude: lon } = station
   const uploaded = useStationPhoto(station)
-  const [failed, setFailed] = useState(false)
-  const photo = uploaded && !failed ? uploaded : null
+  const [failedPhoto, setFailedPhoto] = useState<string | null>(null)
+  const photo = uploaded && uploaded !== failedPhoto ? uploaded : null
 
   return (
     <>
@@ -18,11 +18,11 @@ export function StationMedia({ station }: { station: Station }) {
         <figure className="detail-photo">
           <img
             src={photo}
-            alt={`Foto ${station.name} dari petugas`}
-            onError={() => setFailed(true)}
+            alt={`Foto SPBU ${station.name}`}
+            onError={() => setFailedPhoto(photo)}
             loading="lazy"
           />
-          <figcaption>Foto terbaru dari petugas SPBU</figcaption>
+          <figcaption>Foto terbaru SPBU</figcaption>
         </figure>
       )}
       <section className="station-map" aria-label="Peta lokasi SPBU">
