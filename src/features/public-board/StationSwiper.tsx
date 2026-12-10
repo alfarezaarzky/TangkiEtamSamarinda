@@ -1,23 +1,81 @@
-import { useEffect, useId, useState } from 'react'
-import { StationCard } from '../../components/StationCard'
+import { useEffect, useId, useRef, useState } from 'react'
+import { MapPinIcon } from '../../components/icons'
 import type { Station } from '../../lib/backend/types'
+import { useStationPhoto } from '../../lib/photos'
 
 interface StationSwiperProps {
   stations: Station[]
-  now: number
   autoMs?: number
 }
 
+function StationSlide({
+  station,
+  active,
+  slideIndex,
+  count,
+  slideId,
+}: {
+  station: Station
+  active: boolean
+  slideIndex: number
+  count: number
+  slideId: string
+}) {
+  const uploadedPhoto = useStationPhoto(station)
+  const [failedPhoto, setFailedPhoto] = useState<string | null>(null)
+
+  return (
+    <div
+      id={slideId}
+      className="station-swiper__slide"
+      role="group"
+      aria-roledescription="slide"
+      aria-label={`${slideIndex + 1} dari ${count}`}
+      aria-hidden={!active}
+    >
+      <article className="station-swiper__card">
+        {uploadedPhoto && failedPhoto !== uploadedPhoto && (
+          <img
+            className="station-swiper__photo"
+            src={uploadedPhoto}
+            alt={`Foto ${station.name}`}
+            onError={() => setFailedPhoto(uploadedPhoto)}
+            loading="lazy"
+          />
+        )}
+        <div className="station-swiper__info">
+          <div className="station-swiper__card-head">
+            {station.code && (
+              <span className="station-swiper__code">{station.code}</span>
+            )}
+            {station.district && (
+              <span className="station-swiper__district">
+                <MapPinIcon width={14} height={14} />
+                {station.district}
+              </span>
+            )}
+          </div>
+          <h2 className="station-swiper__name">{station.name}</h2>
+          <p className="station-swiper__address">{station.address}</p>
+          {station.operational_hours && (
+            <p className="station-swiper__hours">{station.operational_hours}</p>
+          )}
+        </div>
+      </article>
+    </div>
+  )
+}
+
 /**
- * Swiper "wrapped" berisi kartu SPBU di Samarinda. Berjalan otomatis tanpa
- * tombol sebelumnya/berikutnya, dengan titik indikator netral (tanpa warna
- * aksen) agar tetap minimalis. Menghormati prefers-reduced-motion.
+ * Swiper ringkas berisi informasi umum SPBU. Menghormati prefers-reduced-motion.
  */
-export function StationSwiper({ stations, now, autoMs = 3800 }: StationSwiperProps) {
+export function StationSwiper({ stations, autoMs = 3800 }: StationSwiperProps) {
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
   const regionId = useId()
+  const viewportRef = useRef<HTMLDivElement>(null)
   const count = stations.length
+  const activeIndex = count ? index % count : 0
 
   useEffect(() => {
     if (count <= 1 || paused) return
@@ -33,9 +91,24 @@ export function StationSwiper({ stations, now, autoMs = 3800 }: StationSwiperPro
     return () => window.clearInterval(timer)
   }, [count, paused, autoMs])
 
+  useEffect(() => {
+    const viewport = viewportRef.current
+    if (!viewport) return
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    const left = viewport.clientWidth * activeIndex
+    if (typeof viewport.scrollTo === 'function') {
+      viewport.scrollTo({ left, behavior: reducedMotion ? 'auto' : 'smooth' })
+    } else {
+      viewport.scrollLeft = left
+    }
+  }, [activeIndex])
+
   if (count === 0) return null
 
-  const activeIndex = index % count
+  function goToSlide(nextIndex: number) {
+    const next = (nextIndex + count) % count
+    setIndex(next)
+  }
 
   return (
     <section
@@ -47,32 +120,31 @@ export function StationSwiper({ stations, now, autoMs = 3800 }: StationSwiperPro
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
     >
-      <header className="station-swiper__head">
-        <p className="station-swiper__eyebrow">Sekilas</p>
-        <h2 className="station-swiper__title">Kartu SPBU di Samarinda</h2>
-      </header>
-
-      <div className="station-swiper__viewport">
+      <div className="station-swiper__carousel">
         <div
-          className="station-swiper__track"
-          style={{ transform: `translateX(-${activeIndex * 100}%)` }}
+          ref={viewportRef}
+          className="station-swiper__viewport"
+          onScroll={(event) => {
+            const viewport = event.currentTarget
+            const next = Math.round(viewport.scrollLeft / viewport.clientWidth)
+            if (next !== activeIndex && next < count) setIndex(next)
+          }}
         >
-          {stations.map((station, slideIndex) => {
-            const active = slideIndex === activeIndex
-            return (
-              <div
-                key={station.id}
-                id={`${regionId}-slide-${slideIndex}`}
-                className="station-swiper__slide"
-                role="group"
-                aria-roledescription="slide"
-                aria-label={`${slideIndex + 1} dari ${count}`}
-                aria-hidden={!active}
-              >
-                <StationCard station={station} now={now} index={0} />
-              </div>
-            )
-          })}
+          <div className="station-swiper__track">
+            {stations.map((station, slideIndex) => {
+              const active = slideIndex === activeIndex
+              return (
+                <StationSlide
+                  key={station.id}
+                  station={station}
+                  active={active}
+                  slideIndex={slideIndex}
+                  count={count}
+                  slideId={`${regionId}-slide-${slideIndex}`}
+                />
+              )
+            })}
+          </div>
         </div>
       </div>
 
@@ -91,7 +163,7 @@ export function StationSwiper({ stations, now, autoMs = 3800 }: StationSwiperPro
               aria-selected={slideIndex === activeIndex}
               aria-controls={`${regionId}-slide-${slideIndex}`}
               aria-label={`SPBU ${slideIndex + 1}: ${station.name}`}
-              onClick={() => setIndex(slideIndex)}
+              onClick={() => goToSlide(slideIndex)}
             />
           ))}
         </div>

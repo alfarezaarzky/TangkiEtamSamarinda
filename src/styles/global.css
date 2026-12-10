@@ -2151,15 +2151,16 @@ textarea.input {
 /* ---------- Foto petugas di halaman detail ---------- */
 
 .detail-photo {
-  margin: 0;
+  width: min(100%, 760px);
+  margin-inline: auto;
   border: 1px solid var(--outline-variant);
   background: var(--surface);
   overflow: hidden;
 }
 
 .detail-photo img {
+  aspect-ratio: 4 / 3;
   width: 100%;
-  max-height: 420px;
   object-fit: cover;
   display: block;
 }
@@ -4949,7 +4950,7 @@ textarea.input {
 }
 
 /* ==========================================================================
-   Lapisan v8 — swiper kartu SPBU (wrapped, netral, tanpa tombol panah),
+   Lapisan v8 — swiper kartu SPBU (wrapped dan scrollable),
    judul hero baru, penebalan kartu daftar, dan jarak antarelemen.
    Hanya menambah; seluruh warna sebelumnya tetap.
    ========================================================================== */
@@ -4959,55 +4960,98 @@ textarea.input {
 .station-swiper {
   max-width: var(--content-max-narrow);
   margin-inline: auto;
-  margin-block: clamp(24px, 4vw, 44px);
-}
-
-.station-swiper__head {
-  margin-bottom: clamp(14px, 2vw, 22px);
-  text-align: center;
-}
-
-.station-swiper__eyebrow {
-  margin: 0 0 4px;
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--on-surface-variant);
-}
-
-.station-swiper__title {
-  margin: 0;
-  font-family: var(--font-heading);
-  font-weight: 600;
-  font-size: var(--text-headline-sm);
-  line-height: var(--text-headline-sm-lh);
-  color: var(--on-surface);
+  margin-block: clamp(18px, 3vw, 30px);
 }
 
 .station-swiper__viewport {
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
+  min-width: 0;
   border-radius: var(--radius-2xl);
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--tone-brown) var(--tone-brown-soft);
+}
+
+.station-swiper__carousel {
+  min-width: 0;
 }
 
 .station-swiper__track {
   display: flex;
-  transition: transform 260ms cubic-bezier(0.22, 0.8, 0.3, 1);
-  will-change: transform;
+  width: 100%;
 }
 
 .station-swiper__slide {
   flex: 0 0 100%;
   min-width: 0;
-  display: flex;
-  justify-content: center;
-  padding: clamp(8px, 1.4vw, 16px);
+  padding: 2px;
+  scroll-snap-align: start;
 }
 
-.station-swiper__slide > .station-card {
+.station-swiper__card {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: clamp(14px, 2.5vw, 24px);
+  min-height: 180px;
+  padding: clamp(14px, 2.5vw, 24px);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-2xl);
+  background: var(--paper-soft);
+  color: var(--on-surface);
+}
+
+.station-swiper__photo {
+  display: block;
   width: 100%;
-  max-width: 720px;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-lg);
+  object-fit: cover;
+  background: var(--tone-brown-soft);
+}
+
+.station-swiper__info {
+  display: grid;
+  gap: var(--space-sm);
+  min-width: 0;
+  align-content: center;
+}
+
+.station-swiper__card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--tone-brown);
+  font-size: var(--text-caption);
+  font-weight: 600;
+}
+
+.station-swiper__district {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
+.station-swiper__name,
+.station-swiper__address,
+.station-swiper__hours {
   margin: 0;
+}
+
+.station-swiper__name {
+  font-family: var(--font-heading);
+  font-size: var(--text-headline-sm);
+  font-weight: 600;
+}
+
+.station-swiper__address,
+.station-swiper__hours {
+  color: var(--on-surface-variant);
+  font-size: var(--text-body-sm);
 }
 
 .station-swiper__slide[aria-hidden='true'] {
@@ -5035,7 +5079,7 @@ textarea.input {
 
 .station-swiper__dot--active {
   width: 22px;
-  background: var(--on-surface-variant);
+  background: var(--tone-brown);
 }
 
 .station-swiper__dot:focus-visible {
@@ -5044,8 +5088,8 @@ textarea.input {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .station-swiper__track {
-    transition: none;
+  .station-swiper__viewport {
+    scroll-behavior: auto;
   }
 }
 
@@ -5089,8 +5133,8 @@ textarea.input {
 }
 
 .board-section + .board-section {
-  margin-top: clamp(36px, 5vw, 68px);
-  padding-top: clamp(36px, 5vw, 68px);
+  margin-top: clamp(20px, 3vw, 32px);
+  padding-top: clamp(20px, 3vw, 32px);
 }
 
 .info-swiper {
@@ -5123,11 +5167,16 @@ textarea.input {
   }
 
   .station-swiper {
-    margin-block: clamp(20px, 5vw, 32px);
+    margin-block: clamp(16px, 4vw, 24px);
   }
 
-  .station-swiper__slide > .station-card {
-    max-width: none;
+  .station-swiper__card {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .station-swiper__photo {
+    aspect-ratio: 4 / 3;
   }
 
   .station-divider {
@@ -5137,6 +5186,69 @@ textarea.input {
   .info-swiper {
     margin-block: clamp(24px, 6vw, 36px);
   }
+}
+
+/* Semua swiper publik dan panel memakai aksen cokelat yang konsisten. */
+.info-swiper .info-swiper__slide {
+  border-top-color: var(--tone-brown);
+  background: var(--paper-soft);
+}
+
+.info-swiper .info-swiper__title {
+  color: var(--on-surface);
+}
+
+.info-swiper .info-swiper__eyebrow,
+.info-swiper .info-swiper__points li::before,
+.info-swiper .info-swiper__dot--active,
+.info-swiper .info-swiper__arrow:hover {
+  color: var(--tone-brown);
+  background-color: var(--tone-brown);
+}
+
+.info-swiper .info-swiper__points li::before,
+.info-swiper .info-swiper__arrow:hover {
+  color: var(--tone-brown);
+}
+
+.info-swiper .info-swiper__eyebrow {
+  background: transparent;
+}
+
+.info-swiper .info-swiper__arrow:hover {
+  border-color: var(--tone-brown);
+  background: var(--tone-brown-soft);
+}
+
+.sc .info-swiper__slide,
+.app-shell--admin .info-swiper__slide {
+  border-top-color: var(--tone-brown);
+  background: var(--paper-soft);
+}
+
+.sc .info-swiper__eyebrow,
+.app-shell--admin .info-swiper__eyebrow,
+.sc .info-swiper__arrow:hover,
+.app-shell--admin .info-swiper__arrow:hover {
+  color: var(--tone-brown);
+}
+
+.sc .info-swiper__dot--active,
+.app-shell--admin .info-swiper__dot--active,
+.sc .info-swiper__points li::before,
+.app-shell--admin .info-swiper__points li::before {
+  background: var(--tone-brown);
+}
+
+.sc .info-swiper__arrow:hover,
+.app-shell--admin .info-swiper__arrow:hover {
+  border-color: var(--tone-brown);
+  background: var(--tone-brown-soft);
+}
+
+.home-spbu-swiper .info-swiper__viewport {
+  border-color: var(--outline-variant);
+  background: var(--paper-soft);
 }
 
 

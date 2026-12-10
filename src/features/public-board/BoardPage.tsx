@@ -26,7 +26,15 @@ import { useStations } from './useStations'
 
 type ViewMode = 'list' | 'map'
 
-export function BoardPage() {
+interface BoardPageProps {
+  viewMode?: ViewMode
+  onViewModeChange?: (view: ViewMode) => void
+}
+
+export function BoardPage({
+  viewMode: controlledViewMode,
+  onViewModeChange,
+}: BoardPageProps) {
   const now = useNow()
   const online = useOnlineStatus()
   const { data, isPending, isError, refetch, isFetching } = useStations()
@@ -46,7 +54,9 @@ export function BoardPage() {
   const [only24Hours, setOnly24Hours] = useState(false)
   const [onlyFavorites, setOnlyFavorites] = useState(false)
   const [sortOrder, setSortOrder] = useState<SortOrder>('name')
-  const [viewMode, setViewMode] = useState<ViewMode>('list')
+  const [localViewMode, setLocalViewMode] = useState<ViewMode>('list')
+  const viewMode = controlledViewMode ?? localViewMode
+  const setViewMode = onViewModeChange ?? setLocalViewMode
 
   const stations = useMemo(() => data ?? [], [data])
 
@@ -156,7 +166,7 @@ export function BoardPage() {
       >
         <div className="board-section__head">
           <div className="board-section__heading">
-            <p className="board-section__eyebrow">Cari &amp; saring</p>
+            <p className="board-section__eyebrow">Cari &amp; filter</p>
             <h3 id="board-filter-title" className="board-section__title">
               Temukan SPBU yang Anda butuhkan
             </h3>
@@ -205,7 +215,7 @@ export function BoardPage() {
           </select>
         </div>
 
-        <div className="fuel-filter" role="group" aria-label="Saring jenis BBM">
+        <div className="fuel-filter" role="group" aria-label="Filter jenis BBM">
           <button
             type="button"
             className={

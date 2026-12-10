@@ -949,6 +949,17 @@
   color: var(--on-primary-container);
 }
 
+.quick-chips .quick-note-chip--active {
+  border-color: var(--tone-brown);
+  background: var(--tone-brown-soft);
+  color: var(--tone-brown);
+}
+
+.quick-chips button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .textarea-meta {
   display: flex;
   flex-wrap: wrap;

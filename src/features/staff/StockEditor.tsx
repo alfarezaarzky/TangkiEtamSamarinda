@@ -133,8 +133,12 @@ export function StockEditor({
     setConfirmEmpty(false)
   }
 
-  function applyNotePreset(preset: string) {
-    setNote(preset.slice(0, NOTE_MAX_LENGTH))
+  function toggleNotePreset(preset: string) {
+    const notes = note.split('\n').filter(Boolean)
+    const nextNotes = notes.includes(preset)
+      ? notes.filter((item) => item !== preset)
+      : [...notes, preset]
+    setNote(nextNotes.join('\n').slice(0, NOTE_MAX_LENGTH))
     setFieldErrors((prev) => ({ ...prev, note: undefined }))
   }
 
@@ -356,8 +360,13 @@ export function StockEditor({
                 <button
                   key={preset}
                   type="button"
-                  className="filter-chip"
-                  onClick={() => applyNotePreset(preset)}
+                  className={
+                    note.split('\n').includes(preset)
+                      ? 'quick-note-chip quick-note-chip--active'
+                      : 'quick-note-chip'
+                  }
+                  aria-pressed={note.split('\n').includes(preset)}
+                  onClick={() => toggleNotePreset(preset)}
                   disabled={saving || isLocked}
                 >
                   {preset}

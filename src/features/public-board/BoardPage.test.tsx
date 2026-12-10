@@ -5,14 +5,14 @@ import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import { BoardPage } from './BoardPage'
 
-function renderBoard() {
+function renderBoard(viewMode?: 'list' | 'map') {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })
   return render(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter>
-        <BoardPage />
+        <BoardPage viewMode={viewMode} />
       </MemoryRouter>
     </QueryClientProvider>,
   )
@@ -49,6 +49,14 @@ describe('BoardPage', () => {
 
     await screen.findByText('SPBU COCO Pertamina 61.751.01')
     await user.click(screen.getByRole('button', { name: 'Peta' }))
+
+    expect(
+      await screen.findByText('Peta Persebaran SPBU Kota Samarinda'),
+    ).toBeInTheDocument()
+  })
+
+  it('menampilkan tampilan peta yang dikontrol oleh halaman induk', async () => {
+    renderBoard('map')
 
     expect(
       await screen.findByText('Peta Persebaran SPBU Kota Samarinda'),

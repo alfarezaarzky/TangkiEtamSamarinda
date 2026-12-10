@@ -1,5 +1,5 @@
+import { useState } from 'react'
 import { InfoSwiper } from '../../components/InfoSwiper'
-import { StreetMap } from '../../components/StreetMap'
 import { useNow } from '../../hooks/useNow'
 import { PUBLIC_INFO_SLIDES } from '../../lib/infoSlides'
 import { isStationStale } from '../../lib/time'
@@ -13,17 +13,13 @@ function scrollToBoard() {
   document.getElementById('papan-bbm')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
-/** Gulir halus ke peta sebaran SPBU di beranda. */
-function scrollToMap() {
-  document.getElementById('peta-spbu')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-}
-
 /**
  * Halaman depan: hero tipografis (foto jalan Samarinda sebagai latar atas)
- * dengan angka kota hari ini, peta sebaran SPBU, info singkat, kartu SPBU
+ * dengan angka kota hari ini, info singkat, kartu SPBU
  * pilihan, rencana perjalanan, lalu papan daftar lengkap.
  */
 export function HomePage() {
+  const [boardViewMode, setBoardViewMode] = useState<'list' | 'map'>('list')
   const { data } = useStations()
   const now = useNow(60_000)
   const stations = data ?? []
@@ -31,6 +27,11 @@ export function HomePage() {
   const available = stations.filter((s) =>
     s.fuel_stocks.some((f) => f.status === 'tersedia'),
   ).length
+
+  function showBoardMap() {
+    setBoardViewMode('map')
+    document.getElementById('papan-bbm')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
 
   return (
     <>
@@ -84,7 +85,7 @@ export function HomePage() {
             <button type="button" className="btn btn--primary" onClick={scrollToBoard}>
               Lihat papan BBM
             </button>
-            <button type="button" className="btn btn--ghost hero__btn-ghost" onClick={scrollToMap}>
+            <button type="button" className="btn btn--ghost hero__btn-ghost" onClick={showBoardMap}>
               Lihat peta SPBU
             </button>
           </div>
@@ -105,20 +106,17 @@ export function HomePage() {
         </div>
       </section>
 
-      {stations.length > 0 && (
-        <div id="peta-spbu" className="home-map">
-          <StreetMap stations={stations} fuelFilter="all" userCoords={null} />
-        </div>
-      )}
-
       <InfoSwiper
         slides={PUBLIC_INFO_SLIDES}
         label="Info singkat seputar BBM dan SPBU"
         className="home-swiper"
       />
-      <StationSwiper stations={stations} now={now} />
+      <StationSwiper stations={stations} />
       <PlanPanel />
-      <BoardPage />
+      <BoardPage
+        viewMode={boardViewMode}
+        onViewModeChange={setBoardViewMode}
+      />
     </>
   )
 }
