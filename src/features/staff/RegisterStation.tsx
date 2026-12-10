@@ -12,6 +12,7 @@ import {
 import { stationKeys } from '../../lib/queryKeys'
 import {
   hasErrors,
+  validateCoordinates,
   validateStationForm,
   type StationFieldErrors,
 } from '../../lib/validation'
@@ -86,7 +87,10 @@ export function RegisterStation({ onRegistered, onBack }: RegisterStationProps) 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
     setSubmitError(null)
-    const fieldErrors = validateStationForm(values)
+    const fieldErrors = {
+      ...validateStationForm(values),
+      ...validateCoordinates(values),
+    }
     setErrors(fieldErrors)
     if (hasErrors(fieldErrors)) return
 
@@ -248,21 +252,30 @@ export function RegisterStation({ onRegistered, onBack }: RegisterStationProps) 
           <div className="form-row form-row--two">
             <input
               aria-label="Latitude"
-              className="input"
+              className={errors.latitude ? 'input input--error' : 'input'}
               value={values.latitude}
               onChange={(event) => update('latitude', event.target.value)}
               placeholder="Latitude (mis. -0.5021)"
               inputMode="decimal"
+              aria-invalid={Boolean(errors.latitude)}
+              aria-describedby={errors.latitude ? 'register-latitude-error' : undefined}
             />
             <input
               aria-label="Longitude"
-              className="input"
+              className={errors.longitude ? 'input input--error' : 'input'}
               value={values.longitude}
               onChange={(event) => update('longitude', event.target.value)}
               placeholder="Longitude (mis. 117.1536)"
               inputMode="decimal"
+              aria-invalid={Boolean(errors.longitude)}
+              aria-describedby={errors.longitude ? 'register-longitude-error' : undefined}
             />
           </div>
+          {(errors.latitude || errors.longitude) && (
+            <p className="field__error" id={errors.latitude ? 'register-latitude-error' : 'register-longitude-error'}>
+              {errors.latitude ?? errors.longitude}
+            </p>
+          )}
           <p className="field__hint">
             Digunakan untuk menampilkan SPBU di peta Samarinda dan perhitungan jarak terdekat.
           </p>

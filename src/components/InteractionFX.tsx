@@ -40,7 +40,6 @@ const SPOTLIGHT_SELECTOR = [
   '.admin-summary__card',
   '.picker-item',
   '.picker-stat',
-  '.featured-strip__fig',
   '.plan',
   '.detail-photo',
   '.detail__card',

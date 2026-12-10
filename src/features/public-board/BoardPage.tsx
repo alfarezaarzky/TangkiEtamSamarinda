@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { Fragment, useMemo, useState } from 'react'
 import { EmptyState } from '../../components/EmptyState'
 import { OfflineNotice } from '../../components/OfflineNotice'
 import { StreetMap } from '../../components/StreetMap'
@@ -150,7 +150,23 @@ export function BoardPage() {
         </div>
       </header>
 
-      <div className="board-toolbar">
+      <section
+        className="board-section"
+        aria-labelledby="board-filter-title"
+      >
+        <div className="board-section__head">
+          <div className="board-section__heading">
+            <p className="board-section__eyebrow">Cari &amp; saring</p>
+            <h3 id="board-filter-title" className="board-section__title">
+              Temukan SPBU yang Anda butuhkan
+            </h3>
+            <p className="board-section__hint">
+              Cari menurut kecamatan, jenis BBM, atau jam buka.
+            </p>
+          </div>
+        </div>
+
+        <div className="board-toolbar">
         <div className="board-toolbar__row">
           <div className="board-toolbar__search">
             <SearchInput
@@ -281,70 +297,94 @@ export function BoardPage() {
           </p>
         )}
       </div>
+      </section>
 
-      <p className="sr-only" aria-live="polite">
-        {isPending
-          ? 'Memuat daftar SPBU…'
-          : `${filtered.length} dari ${stations.length} SPBU${
-              isFetching ? ', menyegarkan…' : ''
-            }`}
-      </p>
+      <section className="board-section" aria-labelledby="board-list-title">
+        <div className="board-section__head">
+          <div className="board-section__heading">
+            <p className="board-section__eyebrow">Daftar SPBU</p>
+            <h3 id="board-list-title" className="board-section__title">
+              Status BBM terbaru di Samarinda
+            </h3>
+            <p className="board-section__hint">
+              Diperbarui petugas. Data lebih dari 3 jam ditandai perlu verifikasi.
+            </p>
+          </div>
+          <span className="board-section__meta">
+            {filtered.length} dari {stations.length} SPBU
+          </span>
+        </div>
 
-      <div className="mt-4">
-        {isPending ? (
-          <StationListSkeleton />
-        ) : isError && stations.length === 0 ? (
-          <EmptyState
-            title="Gagal memuat data SPBU"
-            text="Periksa koneksi Anda lalu coba lagi."
-            action={
-              <button
-                type="button"
-                className="btn btn--primary"
-                onClick={() => void refetch()}
-              >
-                Coba lagi
-              </button>
-            }
-          />
-        ) : filtered.length === 0 ? (
-          <EmptyState
-            title={stations.length === 0 ? 'Belum ada SPBU terdaftar' : 'Tidak ditemukan'}
-            text={
-              stations.length === 0
-                ? 'SPBU yang terdaftar akan muncul di sini.'
-                : 'Coba kata kunci lain atau ubah filter.'
-            }
-            action={
-              hasActiveFilters ? (
+        <p className="sr-only" aria-live="polite">
+          {isPending
+            ? 'Memuat daftar SPBU…'
+            : `${filtered.length} dari ${stations.length} SPBU${
+                isFetching ? ', menyegarkan…' : ''
+              }`}
+        </p>
+
+        <div className="mt-4">
+          {isPending ? (
+            <StationListSkeleton />
+          ) : isError && stations.length === 0 ? (
+            <EmptyState
+              title="Gagal memuat data SPBU"
+              text="Periksa koneksi Anda lalu coba lagi."
+              action={
                 <button
                   type="button"
-                  className="btn btn--ghost"
-                  onClick={resetAllFilters}
+                  className="btn btn--primary"
+                  onClick={() => void refetch()}
                 >
-                  Atur ulang filter
+                  Coba lagi
                 </button>
-              ) : undefined
-            }
-          />
-        ) : viewMode === 'map' ? (
-          <StreetMap stations={filtered} fuelFilter={fuelFilter} userCoords={userCoords} />
-        ) : (
-          <div className="station-grid">
-            {filtered.map((station, index) => (
-              <StationCard
-                key={station.id}
-                station={station}
-                now={now}
-                index={index}
-                distanceKm={getStationDistanceKm(station, userCoords)}
-                isFavorite={isFavorite(station.id)}
-                onToggleFavorite={toggleFavorite}
-              />
-            ))}
-          </div>
-        )}
-      </div>
+              }
+            />
+          ) : filtered.length === 0 ? (
+            <EmptyState
+              title={stations.length === 0 ? 'Belum ada SPBU terdaftar' : 'Tidak ditemukan'}
+              text={
+                stations.length === 0
+                  ? 'SPBU yang terdaftar akan muncul di sini.'
+                  : 'Coba kata kunci lain atau ubah filter.'
+              }
+              action={
+                hasActiveFilters ? (
+                  <button
+                    type="button"
+                    className="btn btn--ghost"
+                    onClick={resetAllFilters}
+                  >
+                    Atur ulang filter
+                  </button>
+                ) : undefined
+              }
+            />
+          ) : viewMode === 'map' ? (
+            <StreetMap stations={filtered} fuelFilter={fuelFilter} userCoords={userCoords} />
+          ) : (
+            <div className="station-grid">
+              {filtered.map((station, index) => (
+                <Fragment key={station.id}>
+                  {index > 0 && (
+                    <div className="station-divider" aria-hidden="true">
+                      <span className="station-divider__dot" />
+                    </div>
+                  )}
+                  <StationCard
+                    station={station}
+                    now={now}
+                    index={index}
+                    distanceKm={getStationDistanceKm(station, userCoords)}
+                    isFavorite={isFavorite(station.id)}
+                    onToggleFavorite={toggleFavorite}
+                  />
+                </Fragment>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
     </section>
   )
 }

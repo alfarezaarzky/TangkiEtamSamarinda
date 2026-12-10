@@ -1,10 +1,12 @@
-import { Link } from 'react-router-dom'
+import { InfoSwiper } from '../../components/InfoSwiper'
 import { StreetMap } from '../../components/StreetMap'
 import { useNow } from '../../hooks/useNow'
+import { PUBLIC_INFO_SLIDES } from '../../lib/infoSlides'
 import { isStationStale } from '../../lib/time'
 import { useStations } from './useStations'
 import { BoardPage } from './BoardPage'
 import { PlanPanel } from './PlanPanel'
+import { StationSwiper } from './StationSwiper'
 
 /** Gulir halus ke papan BBM dari tombol CTA di hero. */
 function scrollToBoard() {
@@ -16,45 +18,10 @@ function scrollToMap() {
   document.getElementById('peta-spbu')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
-/** Gambar utama seksi: visual SPBU Pertamina, didampingi teks agar tidak
- *  mendominasi keseluruhan halaman. */
-function FeaturedStrip() {
-  return (
-    <section className="featured-strip" aria-labelledby="featured-title">
-      <figure className="featured-strip__fig">
-        <picture>
-          <source
-            media="(max-width: 640px)"
-            srcSet="/img/pertamina-utama-640.webp"
-            type="image/webp"
-          />
-          <source srcSet="/img/pertamina-utama-1000.webp" type="image/webp" />
-          <img
-            src="/img/pertamina-utama-640.webp"
-            alt="SPBU Pertamina yang dipantau"
-            loading="lazy"
-            decoding="async"
-          />
-        </picture>
-      </figure>
-      <div className="featured-strip__body">
-        <h2 id="featured-title" className="featured-strip__title">
-          Jaringan SPBU Pertamina yang kami pantau
-        </h2>
-        <p className="featured-strip__text">
-          Limau Ulu hingga Sungai Kunjang — status BBM di tiap SPBU diperbarui
-          oleh petugas yang bertugas di lokasi. Cek papan sebelum berangkat,
-          bukan setelah menunggu di antrean.
-        </p>
-      </div>
-    </section>
-  )
-}
-
 /**
  * Halaman depan: hero tipografis (foto jalan Samarinda sebagai latar atas)
- * dengan angka kota hari ini, gambar utama jaringan Pertamina, rencana
- * perjalanan bila ada, lalu papan daftar lengkap.
+ * dengan angka kota hari ini, peta sebaran SPBU, info singkat, kartu SPBU
+ * pilihan, rencana perjalanan, lalu papan daftar lengkap.
  */
 export function HomePage() {
   const { data } = useStations()
@@ -102,14 +69,16 @@ export function HomePage() {
           <div className="hero__glow" />
         </div>
         <div className="hero__inner">
+          <h2 className="hero__place">
+            Tangki Etam <span>Pemantau BBM SPBU Samarinda</span>
+          </h2>
           <p className="hero__eyebrow">Samarinda · Kalimantan Timur</p>
           <h1 id="hero-title" className="hero__title">
             Isi hari ini, <em>bukan</em> menebak.
           </h1>
           <p className="hero__lede">
-            Status lima jenis BBM di SPBU Pertamina se-Samarinda,{' '}
-            <strong>diisi langsung oleh petugas</strong> di lapangan — bukan
-            salinan grup WhatsApp. Cek dulu, baru berangkat.
+            Status lima jenis BBM di SPBU se-Samarinda,{' '}
+            <strong>diisi petugas di lapangan</strong>. Cek dulu, baru berangkat.
           </p>
           <div className="hero__actions">
             <button type="button" className="btn btn--primary" onClick={scrollToBoard}>
@@ -118,9 +87,6 @@ export function HomePage() {
             <button type="button" className="btn btn--ghost hero__btn-ghost" onClick={scrollToMap}>
               Lihat peta SPBU
             </button>
-            <Link className="btn btn--ghost hero__btn-ghost" to="/petugas">
-              Masuk sebagai petugas
-            </Link>
           </div>
           <dl className="stat-strip">
             <div className="stat stat--accent">
@@ -145,7 +111,12 @@ export function HomePage() {
         </div>
       )}
 
-      <FeaturedStrip />
+      <InfoSwiper
+        slides={PUBLIC_INFO_SLIDES}
+        label="Info singkat seputar BBM dan SPBU"
+        className="home-swiper"
+      />
+      <StationSwiper stations={stations} now={now} />
       <PlanPanel />
       <BoardPage />
     </>

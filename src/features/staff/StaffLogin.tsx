@@ -3,6 +3,7 @@ import { Banner } from '../../components/Banner'
 import { KeyIcon, PumpIcon } from '../../components/icons'
 import { getBackend, isMockMode } from '../../lib/backend'
 import type { AuthUser } from '../../lib/backend/types'
+import { validateLogin, type LoginFieldErrors } from '../../lib/validation'
 
 interface StaffLoginProps {
   onLogin: (user: AuthUser) => void
@@ -13,12 +14,18 @@ export function StaffLogin({ onLogin }: StaffLoginProps) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [fieldErrors, setFieldErrors] = useState<LoginFieldErrors>({})
   const [busy, setBusy] = useState(false)
   const mock = isMockMode()
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
     setError(null)
+
+    const errors = validateLogin({ email, password })
+    setFieldErrors(errors)
+    if (errors.email || errors.password) return
+
     setBusy(true)
     try {
       const user = await getBackend().login({ email, password })
@@ -66,12 +73,22 @@ export function StaffLogin({ onLogin }: StaffLoginProps) {
           <input
             id="staff-email"
             type="email"
-            className="input"
+            className={fieldErrors.email ? 'input input--error' : 'input'}
             value={email}
-            onChange={(event) => setEmail(event.target.value)}
+            onChange={(event) => {
+              setEmail(event.target.value)
+              setFieldErrors((prev) => ({ ...prev, email: undefined }))
+            }}
             autoComplete="email"
+            aria-invalid={Boolean(fieldErrors.email)}
+            aria-describedby={fieldErrors.email ? 'staff-email-error' : undefined}
             required
           />
+          {fieldErrors.email && (
+            <p className="field__error" id="staff-email-error">
+              {fieldErrors.email}
+            </p>
+          )}
         </div>
         <div className="field">
           <label className="field__label" htmlFor="staff-password">
@@ -80,12 +97,24 @@ export function StaffLogin({ onLogin }: StaffLoginProps) {
           <input
             id="staff-password"
             type="password"
-            className="input"
+            className={fieldErrors.password ? 'input input--error' : 'input'}
             value={password}
-            onChange={(event) => setPassword(event.target.value)}
+            onChange={(event) => {
+              setPassword(event.target.value)
+              setFieldErrors((prev) => ({ ...prev, password: undefined }))
+            }}
             autoComplete="current-password"
+            aria-invalid={Boolean(fieldErrors.password)}
+            aria-describedby={
+              fieldErrors.password ? 'staff-password-error' : undefined
+            }
             required
           />
+          {fieldErrors.password && (
+            <p className="field__error" id="staff-password-error">
+              {fieldErrors.password}
+            </p>
+          )}
         </div>
         <button type="submit" className="btn btn--primary btn--block" disabled={busy}>
           {busy ? 'Memproses…' : 'Masuk'}

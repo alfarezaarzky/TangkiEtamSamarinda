@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Banner, type BannerTone } from '../../components/Banner'
+import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { StatusPill } from '../../components/StatusPill'
 import { LevelInput } from '../../components/LevelInput'
 import { StaffConsole } from './StaffConsole'
@@ -99,6 +100,7 @@ export function StockEditor({
   const [notice, setNotice] = useState<Notice | null>(null)
   const [pinResult, setPinResult] = useState<PinResult | null>(null)
   const [saving, setSaving] = useState(false)
+  const [confirmEmpty, setConfirmEmpty] = useState(false)
 
   const lockedUntil =
     pinResult && !pinResult.ok && pinResult.error === 'PIN_LOCKED'
@@ -113,11 +115,22 @@ export function StockEditor({
   }
 
   function applyPreset(status: SelectableStatus) {
-    if (status === 'kosong' && !window.confirm('Tandai SEMUA BBM kosong? Publik akan melihat SPBU kehabisan stok.')) return
+    if (status === 'kosong') {
+      setConfirmEmpty(true)
+      return
+    }
     const next = {} as Levels
     for (const fuel of FUEL_TYPES) next[fuel.key] = levelFromStatus(status)
     setLevels(next)
     setFieldErrors((prev) => ({ ...prev, items: undefined }))
+  }
+
+  function confirmApplyEmpty() {
+    const next = {} as Levels
+    for (const fuel of FUEL_TYPES) next[fuel.key] = levelFromStatus('kosong')
+    setLevels(next)
+    setFieldErrors((prev) => ({ ...prev, items: undefined }))
+    setConfirmEmpty(false)
   }
 
   function applyNotePreset(preset: string) {
@@ -201,6 +214,7 @@ export function StockEditor({
   }
 
   return (
+    <>
     <div className="staff-panel" style={{ maxWidth: 'none' }}>
       <div className="session-bar">
         <div className="session-bar__info">
@@ -424,5 +438,18 @@ export function StockEditor({
         </aside>
       </div>
     </div>
+
+    <ConfirmDialog
+      open={confirmEmpty}
+      eyebrow="Tandai semua kosong"
+      title="Tandai semua BBM kosong?"
+      description="Papan publik akan menampilkan SPBU ini kehabisan seluruh jenis BBM. Pastikan kondisi di lapangan memang demikian."
+      confirmLabel="Ya, semua kosong"
+      cancelLabel="Batal"
+      tone="danger"
+      onConfirm={confirmApplyEmpty}
+      onCancel={() => setConfirmEmpty(false)}
+    />
+    </>
   )
 }

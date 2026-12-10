@@ -1,4 +1,4 @@
-import { Outlet } from 'react-router-dom'
+import { Outlet, useLocation } from 'react-router-dom'
 import { Footer } from '../components/Footer'
 import { Header } from '../components/Header'
 import { IntroSplash } from '../components/IntroSplash'
@@ -7,15 +7,17 @@ import { useRealtime } from '../hooks/useRealtime'
 
 export function AppLayout() {
   useRealtime()
+  const { pathname } = useLocation()
+  const isAdmin = pathname.startsWith('/admin')
 
   return (
-    <div className="app-shell">
+    <div className={isAdmin ? 'app-shell app-shell--admin' : 'app-shell'}>
       <IntroSplash />
       <Header />
       <main className="main-content">
         <Outlet />
       </main>
-      <Footer />
+      {!isAdmin && <Footer />}
       <TabBar variant="mobile" />
     </div>
   )

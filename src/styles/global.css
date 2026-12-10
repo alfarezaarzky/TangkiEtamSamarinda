@@ -3048,3 +3048,2095 @@ textarea.input {
     transform: translateY(0);
   }
 }
+
+/* ==========================================================================
+   Lapisan v4 "Kanvas Lega"
+   Kanvas penuh namun terpusat, gutter simetris, jarak antar seksi dan antar
+   SPBU yang lega, informasi dipecah per fungsi, serta palet pendukung
+   (taupe/biru/pasir/cokelat/espresso) tanpa mengubah warna lama.
+   ========================================================================== */
+
+/* ---------- Utilitas bersama yang sebelumnya belum terdefinisi ---------- */
+
+.flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-sm) var(--space-md);
+}
+
+.form-row {
+  display: grid;
+  gap: var(--space-lg);
+}
+
+.form-row--two {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.req {
+  color: var(--error);
+  margin-left: 2px;
+}
+
+.banner__body {
+  min-width: 0;
+  display: grid;
+  gap: var(--space-3xs);
+}
+
+.input--error,
+.textarea.input--error {
+  border-color: var(--error);
+}
+
+.textarea {
+  width: 100%;
+  min-height: 96px;
+  padding: 10px var(--space-md);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--on-surface);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+  resize: vertical;
+  transition: border-color 160ms ease;
+}
+
+.textarea:hover {
+  border-color: var(--outline);
+}
+
+.textarea:focus {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.meta-chip--warn {
+  color: var(--color-limited);
+  font-weight: 600;
+}
+
+.staff-layout {
+  display: grid;
+  gap: var(--space-lg);
+  width: 100%;
+}
+
+/* Opsi antrean (status-option) — melengkapi kelas yang dipakai editor stok. */
+.status-option--tersedia.status-option--checked {
+  background: var(--success-container);
+  border-color: var(--success);
+  color: var(--on-success-container);
+}
+
+.status-option--terbatas.status-option--checked {
+  background: var(--warning-container);
+  border-color: var(--color-limited);
+  color: var(--on-warning-container);
+}
+
+.status-option--kosong.status-option--checked {
+  background: var(--error-container);
+  border-color: var(--error);
+  color: var(--on-error-container);
+}
+
+/* Gerbang PIN: blok identitas SPBU & kunci. */
+.pin-gate__station {
+  display: grid;
+  gap: var(--space-3xs);
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--surface-container-low);
+  border: 1px solid var(--outline-variant);
+  text-align: center;
+}
+
+.pin-gate__station-name {
+  margin: 0;
+  font-weight: 600;
+  font-size: var(--text-title-md);
+}
+
+.pin-gate__station p {
+  margin: 0;
+}
+
+.pin-gate__lock {
+  display: block;
+}
+
+/* ---------- Kanvas penuh & terpusat ---------- */
+
+.main-content,
+.site-header__inner,
+.site-footer__inner {
+  max-width: var(--content-max);
+}
+
+.main-content {
+  padding-inline: var(--container-pad);
+  padding-bottom: var(--section-gap);
+}
+
+@media (min-width: 1100px) {
+  .main-content {
+    padding-top: var(--space-2xl);
+  }
+}
+
+/* Prosa panjang rata kiri-kanan agar terasa rapi, tanpa memaksa
+   komponen kontrol jadi justify. */
+.hero--photo .hero__lede,
+.featured-strip__text,
+.site-footer__inner > p:first-child {
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: auto;
+}
+
+/* ---------- Seksi fungsional papan BBM ---------- */
+
+.board-section {
+  display: grid;
+  gap: var(--space-lg);
+  margin-block: var(--space-2xl) 0;
+}
+
+.board-section + .board-section {
+  margin-top: var(--section-gap);
+  padding-top: var(--section-gap);
+  border-top: 1px solid var(--outline-variant);
+}
+
+.board-section__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-sm) var(--space-lg);
+}
+
+.board-section__heading {
+  display: grid;
+  gap: var(--space-2xs);
+  min-width: 0;
+}
+
+.board-section__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin: 0;
+  font-size: var(--text-caption);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tone-brown);
+}
+
+.board-section__eyebrow::before {
+  content: '';
+  width: 22px;
+  height: 2px;
+  border-radius: var(--radius-full);
+  background: var(--tone-sand);
+}
+
+.board-section__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 500;
+  font-size: var(--text-headline-sm);
+  line-height: var(--text-headline-sm-lh);
+  letter-spacing: -0.01em;
+}
+
+.board-section__hint {
+  margin: 0;
+  max-width: 64ch;
+  font-size: var(--text-body-sm);
+  color: var(--on-surface-variant);
+}
+
+.board-section__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-height: 30px;
+  padding: 0 var(--space-md);
+  border-radius: var(--radius-full);
+  background: var(--tone-blue-soft);
+  color: var(--tone-blue);
+  font-size: var(--text-label-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+[data-theme='dark'] .board-section__meta {
+  color: var(--tone-blue);
+}
+
+/* Papan masthead jadi rata kiri pada layar lebar, tetap terpusat di ponsel. */
+@media (min-width: 768px) {
+  .board-masthead {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    text-align: left;
+  }
+
+  .board-masthead__title {
+    justify-content: flex-start;
+  }
+
+  .board-toolbar {
+    justify-items: stretch;
+  }
+
+  .board-toolbar__row {
+    justify-content: flex-start;
+  }
+
+  .board-toolbar__chips,
+  .fuel-filter {
+    justify-content: flex-start;
+  }
+}
+
+/* ---------- Pembatas antar SPBU ---------- */
+
+.station-grid {
+  display: grid;
+  gap: 0;
+  border-top: 0;
+}
+
+.station-grid > * {
+  border-bottom: 0;
+}
+
+.station-divider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  margin-block: clamp(14px, 2vw, 24px);
+  color: var(--tone-brown);
+}
+
+.station-divider::before,
+.station-divider::after {
+  content: '';
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--tone-sand) 80%, transparent),
+    transparent
+  );
+}
+
+.station-divider__dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: var(--radius-full);
+  background: var(--tone-sand);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--tone-sand) 22%, transparent);
+}
+
+/* ---------- Kartu SPBU: panel lega, informasi per fungsi ---------- */
+
+.station-card {
+  display: grid;
+  gap: var(--space-lg);
+  margin-inline: 0;
+  padding: clamp(18px, 3vw, 34px);
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-1);
+}
+
+.station-card:hover {
+  background: var(--surface);
+  border-color: color-mix(in srgb, var(--tone-taupe) 55%, var(--outline-variant));
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-2);
+}
+
+.station-card--stale {
+  border-left: 3px solid var(--color-limited);
+  background: color-mix(in srgb, var(--warning-container) 26%, var(--surface));
+}
+
+.station-card__head {
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  text-align: left;
+  gap: var(--space-md);
+}
+
+.station-card__title-wrap {
+  justify-items: start;
+  text-align: left;
+  gap: var(--space-2xs);
+}
+
+.station-card__top-tags {
+  justify-content: flex-start;
+  gap: var(--space-2xs) var(--space-md);
+}
+
+.station-card__name {
+  font-size: clamp(1.3rem, 2.4vw, 1.6rem);
+}
+
+.station-card__badges {
+  justify-content: flex-start;
+  gap: var(--space-sm) var(--space-lg);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--surface-container-low);
+}
+
+.station-card__section {
+  display: grid;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.station-card__section + .station-card__section {
+  padding-top: var(--space-md);
+  border-top: 1px dashed var(--outline-variant);
+}
+
+.station-card__section-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tone-brown);
+}
+
+.station-card__section-label::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--tone-sand);
+}
+
+.station-card__note {
+  order: initial;
+  max-width: none;
+  margin-inline: 0;
+  text-align: left;
+  padding: var(--space-md);
+  border-top: 0;
+  border-left: 3px solid var(--tone-brown);
+  border-radius: var(--radius-md);
+  background: var(--tone-sand-soft);
+}
+
+.station-card__note-label {
+  margin-bottom: var(--space-2xs);
+}
+
+.station-card__foot {
+  order: initial;
+  justify-content: space-between;
+  text-align: left;
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--outline-variant);
+}
+
+.station-card__actions {
+  justify-content: flex-end;
+  gap: var(--space-md);
+}
+
+.station-card__link {
+  color: var(--primary-strong);
+}
+
+.station-card__map-link {
+  color: var(--tone-blue);
+}
+
+.station-card__map-link:hover {
+  color: var(--tone-blue-hover);
+}
+
+@media (min-width: 768px) {
+  .station-card,
+  .station-card__head,
+  .station-card__title-wrap,
+  .station-card__badges,
+  .station-card__note,
+  .station-card__foot,
+  .fuel-list {
+    width: 100%;
+  }
+
+  .station-card {
+    justify-items: stretch;
+  }
+}
+
+/* ---------- Daftar BBM lebih lapang ---------- */
+
+.fuel-list {
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--surface-container-low);
+}
+
+.fuel-row {
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: 1px solid var(--outline-variant);
+  gap: var(--space-md);
+}
+
+.fuel-row:nth-child(even) {
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+}
+
+.fuel-row:last-child {
+  border-bottom: 0;
+}
+
+.fuel-row__label {
+  text-align: left;
+}
+
+.fuel-row__age {
+  text-align: right;
+}
+
+.fuel-row__label .fuel-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: var(--space-xs);
+  border-radius: var(--radius-full);
+  background: var(--outline);
+  vertical-align: middle;
+}
+
+.fuel-dot--pertalite {
+  background: var(--success);
+}
+
+.fuel-dot--pertamax {
+  background: var(--tone-blue);
+}
+
+.fuel-dot--pertamax_turbo {
+  background: var(--tone-espresso);
+}
+
+.fuel-dot--solar {
+  background: var(--color-limited);
+}
+
+.fuel-dot--dexlite {
+  background: var(--tone-brown);
+}
+
+/* ---------- Peredam kepadatan di ponsel ---------- */
+
+@media (max-width: 640px) {
+  .station-card {
+    padding: var(--space-lg);
+    gap: var(--space-md);
+    border-radius: var(--radius-lg);
+  }
+
+  .station-card__top-tags {
+    gap: var(--space-3xs) var(--space-sm);
+    font-size: 0.6875rem;
+  }
+
+  /* Sembunyikan metadata sekunder agar kartu ponsel tidak menumpuk. */
+  .station-card__hours,
+  .station-card__distance {
+    display: none;
+  }
+
+  .station-card__head {
+    gap: var(--space-sm);
+  }
+
+  .station-card__badges {
+    padding: var(--space-2xs) var(--space-sm);
+  }
+
+  .station-card__section-label {
+    font-size: 0.6875rem;
+  }
+
+  .station-card__foot {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-sm);
+  }
+
+  .station-card__actions {
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .fuel-row {
+    grid-template-columns: 1fr auto;
+    justify-items: stretch;
+    gap: 2px var(--space-sm);
+    text-align: left;
+  }
+
+  .fuel-row__label {
+    text-align: left;
+  }
+
+  .fuel-row__status {
+    justify-self: end;
+  }
+
+  .fuel-row__age {
+    grid-column: 1 / -1;
+    text-align: left;
+    font-size: 0.6875rem;
+  }
+
+  .board-section + .board-section {
+    margin-top: var(--space-2xl);
+    padding-top: var(--space-2xl);
+  }
+
+  .station-divider {
+    margin-block: var(--space-md);
+  }
+
+  .board-masthead {
+    gap: var(--space-sm);
+  }
+}
+
+/* ---------- Detail SPBU: seksi per fungsi ---------- */
+
+.detail {
+  text-align: left;
+  justify-items: stretch;
+}
+
+.detail__head {
+  justify-items: start;
+  text-align: left;
+}
+
+.detail__title,
+.detail__meta {
+  margin-inline: 0;
+}
+
+.detail__meta {
+  max-width: 70ch;
+}
+
+.detail__actions {
+  justify-content: flex-start;
+}
+
+.detail__card {
+  width: 100%;
+  justify-items: stretch;
+  text-align: left;
+  border: 1px solid var(--outline-variant);
+  border-top: 3px solid var(--tone-brown);
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg);
+  background: var(--surface);
+}
+
+.detail__note {
+  margin-inline: 0;
+  max-width: none;
+  border-top: 0;
+  border-left: 3px solid var(--tone-brown);
+  border-radius: var(--radius-md);
+  background: var(--tone-sand-soft);
+  padding: var(--space-md);
+}
+
+.detail__section {
+  display: grid;
+  gap: var(--space-sm);
+  min-width: 0;
+  width: 100%;
+}
+
+.detail__section + .detail__section {
+  padding-top: var(--space-md);
+  border-top: 1px dashed var(--outline-variant);
+}
+
+.detail__section-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tone-brown);
+}
+
+.detail__section-label::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--tone-sand);
+}
+
+.detail__foot {
+  justify-content: flex-start;
+}
+
+.detail__history {
+  text-align: left;
+}
+
+@media (max-width: 640px) {
+  .detail__actions {
+    gap: var(--space-2xs);
+  }
+
+  .detail__actions .btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}
+
+/* ---------- Dialog konfirmasi (keluar akun & aksi penting) ---------- */
+
+.dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  padding: var(--space-lg);
+  background: var(--scrim);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  animation: dialog-fade 160ms ease both;
+}
+
+.dialog {
+  width: min(100%, 440px);
+  display: grid;
+  gap: var(--space-md);
+  padding: var(--space-xl);
+  border: 1px solid var(--outline-variant);
+  border-top: 4px solid var(--tone-brown);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-3);
+  animation: dialog-pop 200ms cubic-bezier(0.22, 0.8, 0.3, 1) both;
+}
+
+.dialog--danger {
+  border-top-color: var(--error);
+}
+
+.dialog__eyebrow {
+  margin: 0;
+  font-size: var(--text-caption);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tone-brown);
+}
+
+.dialog--danger .dialog__eyebrow {
+  color: var(--error);
+}
+
+.dialog__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 500;
+  font-size: var(--text-headline-sm);
+  line-height: var(--text-headline-sm-lh);
+}
+
+.dialog__desc {
+  margin: 0;
+  font-size: var(--text-body-sm);
+  color: var(--on-surface-variant);
+}
+
+.dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-top: var(--space-2xs);
+}
+
+@keyframes dialog-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dialog-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ---------- Kolom login: pesan galat per field ---------- */
+
+.field__error[role='alert']:empty {
+  display: none;
+}
+
+.login-help {
+  margin: 0;
+  font-size: var(--text-caption);
+  color: var(--on-surface-variant);
+}
+
+/* ==========================================================================
+   Lapisan v5 — aksen tambahan, header & footer, swiper info, kerapian mobile
+   Warna baru (#F5EFE2 / #FBF7EE, #AD4B34, #26533D, #262421) hanya ditambahkan;
+   tidak mengganti atau menghapus warna yang sudah ada.
+   ========================================================================== */
+
+/* ---------- Header: jarak logo & elemen, logo tetap jelas saat mode malam ---------- */
+
+.site-header__inner {
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: clamp(10px, 2vw, 24px);
+  padding-block: 10px;
+}
+
+.brand {
+  justify-content: flex-start;
+  text-align: left;
+  gap: 12px;
+  min-width: 0;
+}
+
+.brand__logos {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.brand__logo-frame {
+  display: grid;
+  place-items: center;
+  padding: 4px 7px;
+  border-radius: 10px;
+  background: #fbf7ee;
+  border: 1px solid var(--outline-variant);
+  line-height: 0;
+  box-shadow: 0 1px 0 rgba(38, 36, 33, 0.06);
+}
+
+.brand__logo-frame--samarinda {
+  padding-inline: 6px;
+}
+
+.brand__img {
+  height: 34px;
+  width: auto;
+  object-fit: contain;
+}
+
+.brand__img--samarinda {
+  height: 28px;
+  border-left: 0;
+  padding-left: 0;
+}
+
+.brand__text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.brand__name {
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--on-surface);
+  white-space: nowrap;
+}
+
+.brand__tagline {
+  display: none;
+}
+
+.site-header__nav {
+  margin-left: auto;
+  flex-wrap: nowrap;
+  gap: 10px;
+}
+
+.site-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (min-width: 900px) {
+  .brand__tagline {
+    display: block;
+    font-size: var(--text-label-sm);
+    color: var(--on-surface-variant);
+  }
+}
+
+/* ---------- Footer: informasi tambahan & aksen kertas ---------- */
+
+.site-footer {
+  background: var(--paper-warm);
+  border-top: 1px solid var(--outline-variant);
+}
+
+.site-footer__inner {
+  display: grid;
+  gap: clamp(20px, 3vw, 32px);
+  justify-items: stretch;
+  text-align: left;
+  padding-block: clamp(28px, 4vw, 48px);
+  font-size: var(--text-body-sm);
+}
+
+.site-footer__brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.site-footer__mark {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: #fbf7ee;
+  border: 1px solid var(--outline-variant);
+  line-height: 0;
+}
+
+.site-footer__logo {
+  height: 32px;
+  width: auto;
+  object-fit: contain;
+}
+
+.site-footer__logo--samarinda {
+  height: 26px;
+}
+
+.site-footer__logo-sep {
+  width: 1px;
+  height: 24px;
+  background: var(--outline);
+}
+
+.site-footer__name {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.3rem;
+  line-height: 1.1;
+  color: var(--ink-deep);
+}
+
+.site-footer__tagline {
+  margin: 2px 0 0;
+  font-size: var(--text-caption);
+  color: var(--on-surface-variant);
+}
+
+.site-footer__grid {
+  display: grid;
+  gap: clamp(18px, 3vw, 28px);
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+}
+
+.site-footer__heading {
+  margin: 0 0 8px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-terracotta);
+}
+
+.site-footer__text {
+  margin: 0;
+  max-width: 44ch;
+  font-size: var(--text-caption);
+  color: var(--on-surface-variant);
+}
+
+.site-footer__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.site-footer__link {
+  color: var(--on-surface);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: color 160ms ease, border-color 160ms ease;
+}
+
+.site-footer__link:hover {
+  color: var(--accent-forest);
+  border-bottom-color: var(--accent-forest);
+}
+
+.site-footer__list--meta li {
+  display: flex;
+  gap: 8px;
+  font-size: var(--text-caption);
+  color: var(--on-surface-variant);
+}
+
+.site-footer__list--meta li::before {
+  content: '';
+  flex: 0 0 auto;
+  width: 5px;
+  height: 5px;
+  margin-top: 0.55em;
+  border-radius: var(--radius-full);
+  background: var(--accent-forest);
+}
+
+.site-footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 16px;
+  padding-top: clamp(14px, 2vw, 20px);
+  border-top: 1px dashed var(--outline-variant);
+  font-size: var(--text-caption);
+  color: var(--on-surface-variant);
+}
+
+.site-footer__copy,
+.site-footer__note {
+  margin: 0;
+}
+
+/* ---------- Swiper info (publik, petugas, admin) ---------- */
+
+.info-swiper {
+  max-width: var(--content-max);
+  margin-inline: auto;
+  margin-block: clamp(20px, 4vw, 40px);
+}
+
+.info-swiper__viewport {
+  overflow: hidden;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-2xl);
+  background: var(--paper-soft);
+  box-shadow: var(--shadow-1);
+}
+
+.info-swiper__track {
+  display: flex;
+  transition: transform 450ms cubic-bezier(0.22, 0.8, 0.3, 1);
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .info-swiper__track {
+    transition: none;
+  }
+}
+
+.info-swiper__slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding: clamp(20px, 3.5vw, 36px);
+  border-top: 3px solid var(--tone-sand);
+  background: var(--paper-soft);
+}
+
+.info-swiper__slide--sand {
+  border-top-color: var(--tone-sand);
+}
+
+.info-swiper__slide--blue {
+  border-top-color: var(--tone-blue);
+}
+
+.info-swiper__slide--terracotta {
+  border-top-color: var(--accent-terracotta);
+}
+
+.info-swiper__slide--forest {
+  border-top-color: var(--accent-forest);
+}
+
+.info-swiper__eyebrow {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-terracotta);
+}
+
+.info-swiper__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-headline-sm);
+  line-height: var(--text-headline-sm-lh);
+  color: var(--ink-deep);
+}
+
+.info-swiper__body {
+  margin: 0;
+  max-width: 68ch;
+  font-size: var(--text-body-sm);
+  color: var(--on-surface-variant);
+}
+
+.info-swiper__points {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+
+.info-swiper__points li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-caption);
+  color: var(--on-surface);
+}
+
+.info-swiper__points li::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--accent-forest);
+}
+
+.info-swiper__controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.info-swiper__dots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.info-swiper__dot {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--outline);
+  cursor: pointer;
+  transition: background 160ms ease, transform 160ms ease;
+}
+
+.info-swiper__dot--active {
+  background: var(--accent-terracotta);
+  transform: scale(1.25);
+}
+
+.info-swiper__nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.info-swiper__count {
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  color: var(--on-surface-variant);
+}
+
+.info-swiper__arrow {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-full);
+  background: var(--paper-soft);
+  color: var(--on-surface);
+  cursor: pointer;
+  transition: border-color 160ms ease, color 160ms ease, background 160ms ease;
+}
+
+.info-swiper__arrow:hover {
+  border-color: var(--accent-forest);
+  color: var(--accent-forest);
+}
+
+.info-swiper__arrow:focus-visible,
+.info-swiper__dot:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.staff-swiper,
+.admin-swiper {
+  width: 100%;
+  margin-block: 0 clamp(16px, 2.5vw, 24px);
+}
+
+.staff-swiper .info-swiper__slide,
+.admin-swiper .info-swiper__slide {
+  padding: clamp(16px, 2.5vw, 24px);
+}
+
+/* ---------- Aksen baru yang diterapkan hemat ---------- */
+
+.board-section__hint,
+.page-subtitle,
+.detail__meta {
+  text-wrap: pretty;
+}
+
+.admin-summary__card--warn {
+  border-color: var(--accent-terracotta-soft);
+}
+
+.city-pill {
+  background: var(--paper-soft);
+}
+
+.meta-chip--warn {
+  color: var(--accent-terracotta);
+  background: var(--accent-terracotta-soft);
+}
+
+/* ---------- Kerapian mobile: hindari elemen menumpuk ---------- */
+
+@media (max-width: 767px) {
+  .site-header__inner {
+    padding-block: 8px;
+  }
+
+  .brand {
+    gap: 10px;
+  }
+
+  .brand__logo-frame--samarinda {
+    display: none;
+  }
+
+  .brand__img {
+    height: 30px;
+  }
+
+  .brand__name {
+    font-size: 1.12rem;
+  }
+
+  .site-header__nav {
+    gap: 6px;
+  }
+
+  .info-swiper {
+    margin-inline: 0;
+  }
+
+  .info-swiper__slide {
+    padding: 18px;
+  }
+
+  .info-swiper__controls {
+    margin-top: 10px;
+  }
+
+  .info-swiper__points {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .board-masthead {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .board-section__head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .board-toolbar__chips {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 6px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+
+  .board-toolbar__chips .filter-chip {
+    flex: 0 0 auto;
+  }
+
+  .station-card__foot,
+  .station-card__actions {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .admin-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .page-intro__head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .admin-user {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .site-footer__inner {
+    padding-block: 26px;
+  }
+
+  .site-footer__bottom {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 420px) {
+  .brand__name {
+    font-size: 1rem;
+  }
+
+  .brand__img {
+    height: 26px;
+  }
+
+  .info-swiper__title {
+    font-size: 1.2rem;
+  }
+
+  .admin-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .site-footer__brand {
+    gap: 10px;
+  }
+}
+
+/* ==========================================================================
+   Lapisan v6 — kombinasi aksen panel, animasi publik, header mobile,
+   transisi swiper lebih singkat, dan penyederhanaan tampilan.
+   Tambahan saja; warna yang sudah ada tidak diubah.
+   ========================================================================== */
+
+/* ---------- Transisi swiper lebih singkat + isi slide aktif ---------- */
+
+.info-swiper__track {
+  transition: transform 260ms cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .info-swiper__slide--active .info-swiper__eyebrow,
+  .info-swiper__slide--active .info-swiper__title,
+  .info-swiper__slide--active .info-swiper__body,
+  .info-swiper__slide--active .info-swiper__points {
+    animation: slide-content-in 360ms ease both;
+  }
+
+  .info-swiper__slide--active .info-swiper__title {
+    animation-delay: 40ms;
+  }
+
+  .info-swiper__slide--active .info-swiper__body {
+    animation-delay: 80ms;
+  }
+
+  .info-swiper__slide--active .info-swiper__points {
+    animation-delay: 120ms;
+  }
+}
+
+@keyframes slide-content-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- Panel petugas & admin: primary madu + satu aksen hutan ---------- */
+
+.sc,
+.app-shell--admin {
+  --panel-accent: var(--accent-forest);
+  --panel-accent-soft: var(--accent-forest-soft);
+  --panel-accent-on: #ffffff;
+}
+
+.sc .sc__step--active {
+  background: var(--panel-accent-soft);
+  color: var(--panel-accent);
+}
+
+.sc .sc__step--active .sc__step-n {
+  background: var(--panel-accent);
+  color: var(--panel-accent-on);
+}
+
+.sc .sc__step--done .sc__step-n {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.sc .sc__home:hover {
+  border-color: var(--panel-accent);
+  background: var(--panel-accent-soft);
+  color: var(--panel-accent);
+}
+
+.sc .sc__out:hover {
+  color: var(--panel-accent);
+}
+
+.sc .info-swiper__slide,
+.app-shell--admin .info-swiper__slide {
+  border-top-color: var(--panel-accent);
+}
+
+.sc .info-swiper__eyebrow,
+.app-shell--admin .info-swiper__eyebrow {
+  color: var(--panel-accent);
+}
+
+.sc .info-swiper__dot--active,
+.app-shell--admin .info-swiper__dot--active {
+  background: var(--panel-accent);
+}
+
+.sc .info-swiper__points li::before,
+.app-shell--admin .info-swiper__points li::before {
+  background: var(--panel-accent);
+}
+
+.sc .info-swiper__arrow:hover,
+.app-shell--admin .info-swiper__arrow:hover {
+  border-color: var(--panel-accent);
+  color: var(--panel-accent);
+}
+
+.app-shell--admin .city-pill {
+  background: var(--panel-accent-soft);
+  color: var(--panel-accent);
+}
+
+.app-shell--admin .admin-summary__card--accent {
+  border-color: color-mix(in srgb, var(--panel-accent) 45%, var(--outline-variant));
+}
+
+.app-shell--admin .filter-chip--active {
+  background: var(--panel-accent);
+  border-color: var(--panel-accent);
+  color: var(--panel-accent-on);
+}
+
+.app-shell--admin .admin-user .btn:hover {
+  border-color: var(--panel-accent);
+  color: var(--panel-accent);
+}
+
+/* ---------- Halaman publik: animasi halus & interaktif ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .app-shell:not(.app-shell--admin) .hero__eyebrow,
+  .app-shell:not(.app-shell--admin) .hero__title,
+  .app-shell:not(.app-shell--admin) .hero__lede,
+  .app-shell:not(.app-shell--admin) .hero__actions,
+  .app-shell:not(.app-shell--admin) .stat-strip {
+    animation: public-rise 620ms cubic-bezier(0.22, 0.8, 0.3, 1) both;
+  }
+
+  .app-shell:not(.app-shell--admin) .hero__title {
+    animation-delay: 60ms;
+  }
+
+  .app-shell:not(.app-shell--admin) .hero__lede {
+    animation-delay: 120ms;
+  }
+
+  .app-shell:not(.app-shell--admin) .hero__actions {
+    animation-delay: 180ms;
+  }
+
+  .app-shell:not(.app-shell--admin) .stat-strip {
+    animation-delay: 240ms;
+  }
+
+  .app-shell:not(.app-shell--admin) .board-section {
+    animation: public-rise 520ms cubic-bezier(0.22, 0.8, 0.3, 1) both;
+  }
+
+  .app-shell:not(.app-shell--admin) .featured-strip__fig img {
+    transition: transform 320ms ease;
+  }
+
+  .app-shell:not(.app-shell--admin) .featured-strip__fig:hover img {
+    transform: scale(1.025);
+  }
+}
+
+@keyframes public-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.app-shell:not(.app-shell--admin) .station-card {
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+  /* Lepaskan kontrol transform setelah animasi masuk agar efek hover bekerja. */
+  animation-fill-mode: backwards;
+}
+
+.app-shell:not(.app-shell--admin) .station-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lift);
+  border-color: color-mix(in srgb, var(--tone-taupe) 55%, var(--outline-variant));
+}
+
+.app-shell:not(.app-shell--admin) .station-card:focus-within {
+  border-color: var(--tone-blue);
+}
+
+.btn {
+  transition: background-color 160ms ease, border-color 160ms ease,
+    color 160ms ease, transform 120ms ease;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+/* ---------- Footer: tautan admin tetap ada, tanpa blok navigasi ---------- */
+
+.site-footer__admin {
+  margin: 0;
+}
+
+.site-footer__admin .site-footer__link {
+  font-weight: 600;
+}
+
+/* ---------- Header mobile: logo lengkap, jarak lega, tidak terpotong ---------- */
+
+@media (max-width: 767px) {
+  .site-header__inner {
+    gap: 8px;
+    padding: 8px 12px;
+    min-height: 0;
+  }
+
+  .brand {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 8px;
+  }
+
+  .brand__logos {
+    gap: 6px;
+  }
+
+  .brand__logo-frame {
+    padding: 3px 5px;
+    border-radius: 8px;
+  }
+
+  .brand__logo-frame--samarinda {
+    display: grid;
+  }
+
+  .brand__img {
+    height: 26px;
+  }
+
+  .brand__img--samarinda {
+    height: 22px;
+  }
+
+  .brand__text {
+    min-width: 0;
+  }
+
+  .brand__name {
+    font-size: 1rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .site-header__nav {
+    flex: 0 0 auto;
+    margin-left: 0;
+  }
+
+  .theme-toggle {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (max-width: 380px) {
+  .brand__logo-frame--samarinda {
+    display: none;
+  }
+
+  .brand__name {
+    font-size: 0.92rem;
+  }
+}
+
+/* ---------- Ruang napas tambahan: tidak terlalu mepet ---------- */
+
+.main-content {
+  padding-inline: 0;
+}
+
+.board-section__head {
+  gap: 6px var(--space-lg);
+}
+
+.board-section__hint {
+  max-width: 62ch;
+}
+
+.station-card__section + .station-card__section {
+  margin-top: 2px;
+}
+
+@media (max-width: 767px) {
+  .board-section + .board-section {
+    margin-top: clamp(20px, 5vw, 32px);
+    padding-top: clamp(20px, 5vw, 32px);
+  }
+
+  .station-card {
+    padding: var(--space-lg);
+  }
+
+  .site-footer__grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
+/* ---------- Swiper tambahan di halaman detail & login petugas ---------- */
+
+.detail-swiper {
+  margin-block: clamp(20px, 3.5vw, 36px) 0;
+}
+
+.staff-login-swiper {
+  width: 100%;
+  max-width: 640px;
+  margin: 20px auto 0;
+}
+
+.staff-login-swiper .info-swiper__slide {
+  padding: clamp(16px, 2.4vw, 22px);
+}
+
+/* ==========================================================================
+   Lapisan v7 — judul foto Jembatan Mahakam, animasi tambahan, dua warna
+   pelengkap (teal & plum), swiper "wrapped" info SPBU, dan perapian jarak.
+   Hanya menambah; seluruh warna lama tetap dipertahankan.
+   ========================================================================== */
+
+/* ---------- Judul pada foto Jembatan Mahakam ---------- */
+
+.hero--photo .hero__place {
+  position: relative;
+  margin: 0 0 var(--space-sm);
+  padding-left: 16px;
+  font-family: var(--font-heading);
+  font-size: clamp(1.1rem, 2.1vw, 1.55rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  color: var(--on-surface);
+  text-wrap: balance;
+}
+
+.hero--photo .hero__place span {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-sans);
+  font-size: 0.6em;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--primary);
+  text-wrap: balance;
+}
+
+.hero--photo .hero__place::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.2em;
+  bottom: 0.2em;
+  width: 3px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, var(--primary), var(--accent-teal));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero--photo .hero__place {
+    animation: hero-place-in 620ms cubic-bezier(0.22, 0.8, 0.3, 1) both;
+  }
+
+  .hero--photo .hero__place::before {
+    transform-origin: top center;
+    animation: hero-place-bar 760ms cubic-bezier(0.22, 0.8, 0.3, 1) 120ms both;
+  }
+}
+
+@keyframes hero-place-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hero-place-bar {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* ---------- Varian warna pelengkap: teal & plum ---------- */
+
+.info-swiper__slide--teal {
+  border-top-color: var(--accent-teal);
+  background: linear-gradient(180deg, var(--accent-teal-soft), var(--paper-soft) 46%);
+}
+
+.info-swiper__slide--teal .info-swiper__eyebrow {
+  color: var(--accent-teal);
+}
+
+.info-swiper__slide--plum {
+  border-top-color: var(--accent-plum);
+  background: linear-gradient(180deg, var(--accent-plum-soft), var(--paper-soft) 46%);
+}
+
+.info-swiper__slide--plum .info-swiper__eyebrow {
+  color: var(--accent-plum);
+}
+
+/* ---------- Swiper "wrapped" info SPBU di beranda ---------- */
+
+.home-spbu-swiper .info-swiper__viewport {
+  border-color: color-mix(in srgb, var(--accent-teal) 30%, var(--outline-variant));
+  background: var(--paper-warm);
+}
+
+.home-spbu-swiper .info-swiper__slide {
+  gap: 10px;
+}
+
+.home-spbu-swiper .info-swiper__title {
+  max-width: 30ch;
+}
+
+/* Rapatkan dua swiper berurutan agar tidak menyisakan ruang kosong besar. */
+.home-swiper + .home-spbu-swiper {
+  margin-top: clamp(12px, 2vw, 22px);
+}
+
+/* ---------- Animasi tambahan yang halus ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero__glow {
+    animation: hero-glow-drift 16s ease-in-out infinite alternate;
+  }
+
+  .stat {
+    transition: transform 180ms ease, border-color 180ms ease,
+      background-color 180ms ease;
+  }
+
+  .stat:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--primary) 45%, var(--outline-variant));
+  }
+
+  .fuel-row {
+    transition: background-color 160ms ease, transform 160ms ease;
+  }
+
+  .fuel-row:hover {
+    transform: translateX(2px);
+    background: color-mix(in srgb, var(--primary) 8%, transparent);
+  }
+
+  .plan__list li {
+    transition: background-color 160ms ease, transform 160ms ease;
+  }
+
+  .plan__list li:hover {
+    transform: translateX(2px);
+    background: color-mix(in srgb, var(--primary) 7%, transparent);
+  }
+
+  .detail__section {
+    animation: public-rise 480ms cubic-bezier(0.22, 0.8, 0.3, 1) both;
+  }
+
+  .detail__section:nth-of-type(2) {
+    animation-delay: 60ms;
+  }
+
+  .detail__section:nth-of-type(3) {
+    animation-delay: 120ms;
+  }
+
+  .info-swiper__dot--active {
+    animation: dot-pulse 2.6s ease-in-out infinite;
+  }
+
+  .brand__logo-frame {
+    transition: transform 200ms ease, box-shadow 200ms ease;
+  }
+
+  .brand__logo-frame:hover {
+    transform: translateY(-1px);
+  }
+}
+
+@keyframes hero-glow-drift {
+  from {
+    transform: translate3d(-2%, 0, 0) scale(1);
+    opacity: 0.75;
+  }
+  to {
+    transform: translate3d(2%, -2%, 0) scale(1.06);
+    opacity: 1;
+  }
+}
+
+@keyframes dot-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 40%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 0%, transparent);
+  }
+}
+
+/* ---------- Perapian ruang: lega namun tidak kosong ---------- */
+
+.featured-strip {
+  margin-bottom: clamp(22px, 3.5vw, 36px);
+}
+
+.station-card {
+  gap: clamp(10px, 1.6vw, 14px);
+}
+
+.station-card__section {
+  gap: clamp(8px, 1.4vw, 12px);
+}
+
+.board-section__hint {
+  margin-block: 2px 0;
+}
+
+.detail-swiper + .detail__section,
+.detail__section + .detail-swiper {
+  margin-top: clamp(16px, 2.5vw, 24px);
+}
+
+[data-theme='dark'] .home-spbu-swiper .info-swiper__viewport {
+  border-color: color-mix(in srgb, var(--accent-teal) 35%, var(--outline-variant));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__place,
+  .hero__place::before,
+  .hero__glow,
+  .detail__section,
+  .info-swiper__dot--active {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+   Lapisan v8 — swiper kartu SPBU (wrapped, netral, tanpa tombol panah),
+   judul hero baru, penebalan kartu daftar, dan jarak antarelemen.
+   Hanya menambah; seluruh warna sebelumnya tetap.
+   ========================================================================== */
+
+/* ---------- Swiper wrapped kartu SPBU: netral tanpa aksen warna ---------- */
+
+.station-swiper {
+  max-width: var(--content-max-narrow);
+  margin-inline: auto;
+  margin-block: clamp(24px, 4vw, 44px);
+}
+
+.station-swiper__head {
+  margin-bottom: clamp(14px, 2vw, 22px);
+  text-align: center;
+}
+
+.station-swiper__eyebrow {
+  margin: 0 0 4px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--on-surface-variant);
+}
+
+.station-swiper__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: var(--text-headline-sm);
+  line-height: var(--text-headline-sm-lh);
+  color: var(--on-surface);
+}
+
+.station-swiper__viewport {
+  overflow: hidden;
+  border-radius: var(--radius-2xl);
+}
+
+.station-swiper__track {
+  display: flex;
+  transition: transform 260ms cubic-bezier(0.22, 0.8, 0.3, 1);
+  will-change: transform;
+}
+
+.station-swiper__slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+  padding: clamp(8px, 1.4vw, 16px);
+}
+
+.station-swiper__slide > .station-card {
+  width: 100%;
+  max-width: 720px;
+  margin: 0;
+}
+
+.station-swiper__slide[aria-hidden='true'] {
+  pointer-events: none;
+}
+
+.station-swiper__dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: clamp(14px, 2vw, 20px);
+}
+
+.station-swiper__dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--outline);
+  cursor: pointer;
+  transition: width 200ms ease, background-color 200ms ease;
+}
+
+.station-swiper__dot--active {
+  width: 22px;
+  background: var(--on-surface-variant);
+}
+
+.station-swiper__dot:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .station-swiper__track {
+    transition: none;
+  }
+}
+
+/* Rapatkan jarak setelah swiper info agar tidak menyisakan ruang kosong. */
+.info-swiper + .station-swiper {
+  margin-top: clamp(16px, 3vw, 30px);
+}
+
+/* ---------- Kartu daftar SPBU: sedikit lebih tegas ---------- */
+
+.board-section .station-card__name {
+  font-weight: 500;
+}
+
+.board-section .station-card__code,
+.board-section .station-card__district {
+  font-weight: 600;
+}
+
+.board-section .station-card__section-label {
+  font-weight: 600;
+}
+
+/* Jarak antarkartu SPBU di daftar. */
+.station-divider {
+  margin-block: clamp(22px, 3.2vw, 40px);
+}
+
+/* ---------- Jarak keseluruhan agar tidak terlalu mepet ---------- */
+
+:root {
+  --section-gap: clamp(44px, 6vw, 88px);
+}
+
+.main-content {
+  padding-bottom: clamp(48px, 7vw, 96px);
+}
+
+.board-section {
+  gap: clamp(18px, 2.4vw, 28px);
+}
+
+.board-section + .board-section {
+  margin-top: clamp(36px, 5vw, 68px);
+  padding-top: clamp(36px, 5vw, 68px);
+}
+
+.info-swiper {
+  margin-block: clamp(30px, 4.5vw, 52px);
+}
+
+.home-map {
+  margin-block: clamp(24px, 4vw, 44px);
+}
+
+.plan {
+  margin-block: clamp(26px, 4vw, 46px) clamp(30px, 5vw, 56px);
+}
+
+.page-intro {
+  margin-bottom: clamp(20px, 3vw, 32px);
+}
+
+.site-footer__inner {
+  padding-block: clamp(32px, 5vw, 56px);
+}
+
+.hero--photo .hero__inner {
+  gap: clamp(4px, 1vw, 8px);
+}
+
+@media (max-width: 767px) {
+  :root {
+    --section-gap: clamp(36px, 8vw, 56px);
+  }
+
+  .station-swiper {
+    margin-block: clamp(20px, 5vw, 32px);
+  }
+
+  .station-swiper__slide > .station-card {
+    max-width: none;
+  }
+
+  .station-divider {
+    margin-block: clamp(18px, 4vw, 28px);
+  }
+
+  .info-swiper {
+    margin-block: clamp(24px, 6vw, 36px);
+  }
+}
+
+

@@ -1,7 +1,9 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Banner } from '../../components/Banner'
+import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { EmptyState } from '../../components/EmptyState'
+import { InfoSwiper } from '../../components/InfoSwiper'
 import { SearchInput } from '../../components/SearchInput'
 import { PageLoading } from '../../components/Skeleton'
 import {
@@ -16,9 +18,10 @@ import { getBackend } from '../../lib/backend'
 import '../../styles/staff.css'
 import type { AdminStation, AuthUser, Station } from '../../lib/backend/types'
 import { PIN_PATTERN } from '../../lib/constants'
+import { ADMIN_INFO_SLIDES } from '../../lib/infoSlides'
 import { stationKeys } from '../../lib/queryKeys'
 import { formatDateTimeId, oldestAgeLabel } from '../../lib/time'
-import { onlyDigits } from '../../lib/validation'
+import { onlyDigits, validateLogin, type LoginFieldErrors } from '../../lib/validation'
 import { EditStationForm } from './EditStationForm'
 import { RegisterStation } from '../staff/RegisterStation'
 import { StockEditor } from '../staff/StockEditor'
@@ -39,6 +42,7 @@ export function AdminPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [authError, setAuthError] = useState<string | null>(null)
+  const [authFieldErrors, setAuthFieldErrors] = useState<LoginFieldErrors>({})
   const [signingIn, setSigningIn] = useState(false)
 
   const [view, setView] = useState<AdminView>({ kind: 'list' })
@@ -49,10 +53,14 @@ export function AdminPage() {
   const [resetTargetId, setResetTargetId] = useState<string | null>(null)
   const [resetPinValue, setResetPinValue] = useState('')
   const [deleteTarget, setDeleteTarget] = useState<AdminStation | null>(null)
+  const [confirmLogout, setConfirmLogout] = useState(false)
 
   async function handleLogin(event: FormEvent) {
     event.preventDefault()
     setAuthError(null)
+    const errors = validateLogin({ email, password })
+    setAuthFieldErrors(errors)
+    if (errors.email || errors.password) return
     setSigningIn(true)
     try {
       const account = await getBackend().login({ email, password })
@@ -76,6 +84,7 @@ export function AdminPage() {
     await getBackend().logout()
     setUser(null)
     setView({ kind: 'list' })
+    setConfirmLogout(false)
   }
 
   const { data: stations = [], isPending, isError, refetch } = useQuery({
@@ -183,12 +192,24 @@ export function AdminPage() {
             <input
               id="admin-email"
               type="email"
-              className="input"
+              className={authFieldErrors.email ? 'input input--error' : 'input'}
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value)
+                setAuthFieldErrors((prev) => ({ ...prev, email: undefined }))
+              }}
               autoComplete="email"
+              aria-invalid={Boolean(authFieldErrors.email)}
+              aria-describedby={
+                authFieldErrors.email ? 'admin-email-error' : undefined
+              }
               required
             />
+            {authFieldErrors.email && (
+              <p className="field__error" id="admin-email-error">
+                {authFieldErrors.email}
+              </p>
+            )}
           </div>
           <div className="field">
             <label className="field__label" htmlFor="admin-password">
@@ -197,12 +218,24 @@ export function AdminPage() {
             <input
               id="admin-password"
               type="password"
-              className="input"
+              className={authFieldErrors.password ? 'input input--error' : 'input'}
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e) => {
+                setPassword(e.target.value)
+                setAuthFieldErrors((prev) => ({ ...prev, password: undefined }))
+              }}
               autoComplete="current-password"
+              aria-invalid={Boolean(authFieldErrors.password)}
+              aria-describedby={
+                authFieldErrors.password ? 'admin-password-error' : undefined
+              }
               required
             />
+            {authFieldErrors.password && (
+              <p className="field__error" id="admin-password-error">
+                {authFieldErrors.password}
+              </p>
+            )}
           </div>
           <button
             type="submit"
@@ -264,6 +297,7 @@ export function AdminPage() {
   }
 
   return (
+    <>
     <section aria-labelledby="admin-title" className="admin-layout">
       <div className="page-intro__head">
         <div>
@@ -286,7 +320,7 @@ export function AdminPage() {
           <button
             type="button"
             className="btn btn--ghost btn--sm"
-            onClick={() => void handleLogout()}
+            onClick={() => setConfirmLogout(true)}
           >
             Keluar
           </button>
@@ -315,6 +349,12 @@ export function AdminPage() {
           <small>Buka kunci bila perlu</small>
         </div>
       </div>
+
+      <InfoSwiper
+        slides={ADMIN_INFO_SLIDES}
+        label="Panduan admin"
+        className="admin-swiper"
+      />
 
       {actionMessage && (
         <Banner tone="success" title="Berhasil">
@@ -530,31 +570,6 @@ export function AdminPage() {
                   </button>
                 </div>
 
-                {deleteTarget?.id === station.id && (
-                  <form
-                    className="admin-reset-form admin-delete-confirm"
-                    onSubmit={(e) => {
-                      e.preventDefault()
-                      void handleDeleteStation()
-                    }}
-                  >
-                    <span className="admin-delete-confirm__text">
-                      Hapus <strong>{station.name}</strong> beserta riwayat dan
-                      PIN-nya? Tindakan ini tidak dapat dibatalkan.
-                    </span>
-                    <button type="submit" className="btn btn--danger btn--sm">
-                      Ya, hapus permanen
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn--ghost btn--sm"
-                      onClick={() => setDeleteTarget(null)}
-                    >
-                      Batal
-                    </button>
-                  </form>
-                )}
-
                 {resetTargetId === station.id && (
                   <form
                     className="admin-reset-form"
@@ -588,6 +603,35 @@ export function AdminPage() {
           })}
         </div>
       )}
-    </section>
+      </section>
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        eyebrow="Hapus SPBU"
+        title="Hapus SPBU ini secara permanen?"
+        description={
+          deleteTarget
+            ? `Hapus ${deleteTarget.name} beserta riwayat dan PIN-nya? Tindakan ini tidak dapat dibatalkan.`
+            : undefined
+        }
+        confirmLabel="Ya, hapus permanen"
+        cancelLabel="Batal"
+        tone="danger"
+        onConfirm={() => void handleDeleteStation()}
+        onCancel={() => setDeleteTarget(null)}
+      />
+
+      <ConfirmDialog
+        open={confirmLogout}
+        eyebrow="Keluar akun"
+        title="Keluar dari panel admin?"
+        description="Sesi admin akan berakhir dan Anda harus masuk kembali untuk mengelola SPBU."
+        confirmLabel="Ya, keluar"
+        cancelLabel="Tetap di sini"
+        tone="danger"
+        onConfirm={() => void handleLogout()}
+        onCancel={() => setConfirmLogout(false)}
+      />
+    </>
   )
 }

@@ -113,17 +113,20 @@ export function StationCard({
         </div>
       )}
 
-      <div className="fuel-list">
-        {station.fuel_stocks.map((stock) => (
-          <FuelRow key={stock.fuel_type} stock={stock} now={now} />
-        ))}
-      </div>
+      <section className="station-card__section" aria-label="Status BBM">
+        <span className="station-card__section-label">Status BBM</span>
+        <div className="fuel-list">
+          {station.fuel_stocks.map((stock) => (
+            <FuelRow key={stock.fuel_type} stock={stock} now={now} />
+          ))}
+        </div>
+      </section>
 
       {station.note_text && (
-        <div className="station-card__note">
-          <span className="station-card__note-label">Catatan petugas</span>
-          {station.note_text}
-        </div>
+        <section className="station-card__section" aria-label="Catatan petugas">
+          <span className="station-card__section-label">Catatan petugas</span>
+          <div className="station-card__note">{station.note_text}</div>
+        </section>
       )}
 
       <div className="station-card__foot">

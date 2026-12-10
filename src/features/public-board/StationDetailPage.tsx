@@ -2,6 +2,7 @@ import { StationMedia } from '../../components/StationMedia'
 import { Link, useParams } from 'react-router-dom'
 import { EmptyState } from '../../components/EmptyState'
 import { FuelRow } from '../../components/FuelRow'
+import { InfoSwiper } from '../../components/InfoSwiper'
 import { QueueBadge } from '../../components/QueueBadge'
 import { PageLoading } from '../../components/Skeleton'
 import { StaleBadge } from '../../components/StaleBadge'
@@ -20,6 +21,7 @@ import { useNow } from '../../hooks/useNow'
 import { usePlan } from '../../hooks/usePlan'
 import { fuelLabel, QUEUE_LABELS, STATUS_LABELS } from '../../lib/constants'
 import { googleMapsUrl } from '../../lib/geo'
+import { PUBLIC_TIPS_SLIDES } from '../../lib/infoSlides'
 import {
   formatDateTimeId,
   isStationStale,
@@ -176,22 +178,27 @@ export function StationDetailPage() {
           </div>
         )}
 
-        <div className="fuel-list">
-          {station.fuel_stocks.map((stock) => (
-            <FuelRow key={stock.fuel_type} stock={stock} now={now} />
-          ))}
-        </div>
+        <section className="detail__section" aria-label="Status BBM">
+          <span className="detail__section-label">Status BBM</span>
+          <div className="fuel-list">
+            {station.fuel_stocks.map((stock) => (
+              <FuelRow key={stock.fuel_type} stock={stock} now={now} />
+            ))}
+          </div>
+        </section>
 
         {station.note_text && (
-          <div className="detail__note">
-            <span className="detail__note-label">Catatan petugas</span>
-            <p>{station.note_text}</p>
-            {station.note_at && (
-              <p className="text-muted mono" style={{ marginTop: '0.25rem' }}>
-                {formatDateTimeId(station.note_at)}
-              </p>
-            )}
-          </div>
+          <section className="detail__section" aria-label="Catatan petugas">
+            <span className="detail__section-label">Catatan petugas</span>
+            <div className="detail__note">
+              <p>{station.note_text}</p>
+              {station.note_at && (
+                <p className="text-muted mono" style={{ marginTop: '0.25rem' }}>
+                  {formatDateTimeId(station.note_at)}
+                </p>
+              )}
+            </div>
+          </section>
         )}
 
         <div className="detail__foot">
@@ -202,6 +209,12 @@ export function StationDetailPage() {
       </div>
 
       <PlanPanel compact />
+
+      <InfoSwiper
+        slides={PUBLIC_TIPS_SLIDES}
+        label="Tips di SPBU"
+        className="detail-swiper"
+      />
 
       {history.length > 0 && (
         <section className="detail__history" aria-labelledby="history-title">

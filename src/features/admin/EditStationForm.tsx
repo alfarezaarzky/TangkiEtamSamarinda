@@ -11,6 +11,7 @@ import {
 import { stationKeys } from '../../lib/queryKeys'
 import {
   hasErrors,
+  validateCoordinates,
   validateStationForm,
   type StationFieldErrors,
 } from '../../lib/validation'
@@ -75,21 +76,27 @@ export function EditStationForm({ station, onDone, onBack }: EditStationFormProp
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    const nextErrors = validateStationForm(values)
+    const nextErrors = {
+      ...validateStationForm(values),
+      ...validateCoordinates(values),
+    }
     if (hasErrors(nextErrors)) {
       setErrors(nextErrors)
       return
     }
 
-    // Koordinat: validasi rentang kasar Samarinda & sekitarnya.
+    // Koordinat: validasi tambahan rentang Samarinda & sekitarnya.
     const lat = parseCoordinate(values.latitude)
     const lon = parseCoordinate(values.longitude)
+    const rangeErrors: StationFieldErrors = {}
     if (lat != null && (lat < -5.5 || lat > 0.5)) {
-      setErrors({ latitude: 'Lintang di luar rentang Kalimantan Timur (0–-5.5).' })
-      return
+      rangeErrors.latitude = 'Lintang di luar rentang Kalimantan Timur (0 sampai -5.5).'
     }
     if (lon != null && (lon < 115.5 || lon > 119.5)) {
-      setErrors({ longitude: 'Bujur di luar rentang Kalimantan Timur (115.5–119.5).' })
+      rangeErrors.longitude = 'Bujur di luar rentang Kalimantan Timur (115.5 sampai 119.5).'
+    }
+    if (hasErrors(rangeErrors)) {
+      setErrors(rangeErrors)
       return
     }
 
@@ -148,12 +155,17 @@ export function EditStationForm({ station, onDone, onBack }: EditStationFormProp
           </label>
           <input
             id="edit-name"
-            className="input"
+            className={errors.name ? 'input input--error' : 'input'}
             value={values.name}
             onChange={(e) => update('name', e.target.value)}
             aria-invalid={Boolean(errors.name)}
+            aria-describedby={errors.name ? 'edit-name-error' : undefined}
           />
-          {errors.name && <p className="field__error">{errors.name}</p>}
+          {errors.name && (
+            <p className="field__error" id="edit-name-error">
+              {errors.name}
+            </p>
+          )}
         </div>
 
         <div className="field">
@@ -162,28 +174,38 @@ export function EditStationForm({ station, onDone, onBack }: EditStationFormProp
           </label>
           <input
             id="edit-address"
-            className="input"
+            className={errors.address ? 'input input--error' : 'input'}
             value={values.address}
             onChange={(e) => update('address', e.target.value)}
             aria-invalid={Boolean(errors.address)}
+            aria-describedby={errors.address ? 'edit-address-error' : undefined}
           />
-          {errors.address && <p className="field__error">{errors.address}</p>}
+          {errors.address && (
+            <p className="field__error" id="edit-address-error">
+              {errors.address}
+            </p>
+          )}
         </div>
 
-        <div className="field-row">
+        <div className="form-row form-row--two">
           <div className="field">
             <label className="field__label" htmlFor="edit-code">
               Nomor SPBU
             </label>
             <input
               id="edit-code"
-              className="input"
+              className={errors.code ? 'input input--error' : 'input'}
               placeholder="64.751.xx"
               value={values.code}
               onChange={(e) => update('code', e.target.value)}
               aria-invalid={Boolean(errors.code)}
+              aria-describedby={errors.code ? 'edit-code-error' : undefined}
             />
-            {errors.code && <p className="field__error">{errors.code}</p>}
+            {errors.code && (
+              <p className="field__error" id="edit-code-error">
+                {errors.code}
+              </p>
+            )}
           </div>
           <div className="field">
             <label className="field__label" htmlFor="edit-district">
@@ -224,21 +246,26 @@ export function EditStationForm({ station, onDone, onBack }: EditStationFormProp
           </select>
         </div>
 
-        <div className="field-row">
+        <div className="form-row form-row--two">
           <div className="field">
             <label className="field__label" htmlFor="edit-lat">
               Lintang (latitude)
             </label>
             <input
               id="edit-lat"
-              className="input"
+              className={errors.latitude ? 'input input--error' : 'input'}
               inputMode="decimal"
               placeholder="-0.5"
               value={values.latitude}
               onChange={(e) => update('latitude', e.target.value)}
               aria-invalid={Boolean(errors.latitude)}
+              aria-describedby={errors.latitude ? 'edit-lat-error' : undefined}
             />
-            {errors.latitude && <p className="field__error">{errors.latitude}</p>}
+            {errors.latitude && (
+              <p className="field__error" id="edit-lat-error">
+                {errors.latitude}
+              </p>
+            )}
           </div>
           <div className="field">
             <label className="field__label" htmlFor="edit-lon">
@@ -246,14 +273,19 @@ export function EditStationForm({ station, onDone, onBack }: EditStationFormProp
             </label>
             <input
               id="edit-lon"
-              className="input"
+              className={errors.longitude ? 'input input--error' : 'input'}
               inputMode="decimal"
               placeholder="117.15"
               value={values.longitude}
               onChange={(e) => update('longitude', e.target.value)}
               aria-invalid={Boolean(errors.longitude)}
+              aria-describedby={errors.longitude ? 'edit-lon-error' : undefined}
             />
-            {errors.longitude && <p className="field__error">{errors.longitude}</p>}
+            {errors.longitude && (
+              <p className="field__error" id="edit-lon-error">
+                {errors.longitude}
+              </p>
+            )}
           </div>
         </div>
 
