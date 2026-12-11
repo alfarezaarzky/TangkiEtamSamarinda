@@ -21,6 +21,8 @@ export function StationMedia({ station }: { station: Station }) {
             alt={`Foto SPBU ${station.name}`}
             onError={() => setFailedPhoto(photo)}
             loading="lazy"
+            data-parallax-speed="0.045"
+            data-parallax-max="26"
           />
           <figcaption>Foto terbaru SPBU</figcaption>
         </figure>

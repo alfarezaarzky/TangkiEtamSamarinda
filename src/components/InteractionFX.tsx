@@ -120,11 +120,11 @@ const TILT_SELECTOR = [
   '.detail__card',
 ].join(',')
 
-const MAGNET_REACH = 72
-const MAGNET_STRENGTH = 0.24
-const MAGNET_MAX = 9
+const MAGNET_REACH = 84
+const MAGNET_STRENGTH = 0.3
+const MAGNET_MAX = 12
 const SPOTLIGHT_REACH = 56
-const PARALLAX_MAX = 28
+const PARALLAX_MAX = 32
 const EASING = 0.22
 const SETTLE = 0.08
 
@@ -213,10 +213,16 @@ export function InteractionFX() {
         if (!el.isConnected) continue
         const speed = Number(el.dataset.parallaxSpeed)
         if (!Number.isFinite(speed)) continue
+        const customMax = Number(el.dataset.parallaxMax)
+        const limit = Number.isFinite(customMax) && customMax > 0 ? customMax : PARALLAX_MAX
         const rect = el.getBoundingClientRect()
         const previous = Number.parseFloat(el.style.getPropertyValue('--parallax-offset')) || 0
         const centerY = rect.top + rect.height / 2 - previous
-        const offset = clamp((window.innerHeight / 2 - centerY) * speed, -PARALLAX_MAX, PARALLAX_MAX)
+        const offset = clamp(
+          (window.innerHeight / 2 - centerY) * speed,
+          -limit,
+          limit,
+        )
         el.style.setProperty('--parallax-offset', `${offset.toFixed(1)}px`)
       }
     }

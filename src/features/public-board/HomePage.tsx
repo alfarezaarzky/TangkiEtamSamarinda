@@ -39,7 +39,11 @@ export function HomePage() {
       <IntroSplash ready={!isPending} />
       <section className="hero hero--photo" aria-labelledby="hero-title">
         <div className="hero__bg" aria-hidden="true">
-          <picture className="hero__bg-img">
+          <picture
+            className="hero__bg-img"
+            data-parallax-speed="0.06"
+            data-parallax-max="40"
+          >
             <source
               media="(max-width: 960px)"
               srcSet="/img/hero-samarinda-960.webp"

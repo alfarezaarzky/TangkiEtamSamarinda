@@ -11,6 +11,7 @@ describe('IntroSplash', () => {
     render(<IntroSplash ready={false} />)
 
     expect(screen.getByAltText('Logo Tangki Etam')).toBeInTheDocument()
+    expect(screen.getByAltText('Logo Kota Samarinda')).toBeInTheDocument()
     expect(screen.getByText('SPBU PERTAMINA SAMARINDA')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Lewati' })).not.toBeInTheDocument()
   })
@@ -29,7 +30,8 @@ describe('IntroSplash', () => {
     expect(screen.getByAltText('Logo Tangki Etam')).toBeInTheDocument()
 
     rerender(<IntroSplash ready />)
-    act(() => vi.advanceTimersByTime(2699))
+    // Total tampil tetap 1,7 detik sejak splash muncul.
+    act(() => vi.advanceTimersByTime(699))
     expect(document.querySelector('.intro-splash')).not.toHaveClass('intro-splash--exit')
 
     act(() => vi.advanceTimersByTime(1))
@@ -44,7 +46,21 @@ describe('IntroSplash', () => {
     vi.useFakeTimers()
     render(<IntroSplash ready={false} />)
 
-    act(() => vi.advanceTimersByTime(4600))
+    act(() => vi.advanceTimersByTime(3600))
+    expect(document.querySelector('.intro-splash')).toHaveClass('intro-splash--exit')
+
+    act(() => vi.advanceTimersByTime(420))
+    expect(screen.queryByAltText('Logo Tangki Etam')).not.toBeInTheDocument()
+    vi.useRealTimers()
+  })
+
+  it('bisa dilewati dengan ketukan pengguna', () => {
+    vi.useFakeTimers()
+    render(<IntroSplash ready={false} />)
+
+    act(() => {
+      window.dispatchEvent(new Event('pointerdown'))
+    })
     expect(document.querySelector('.intro-splash')).toHaveClass('intro-splash--exit')
 
     act(() => vi.advanceTimersByTime(420))
